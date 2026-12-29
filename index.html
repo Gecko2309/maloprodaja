@@ -205,6 +205,16 @@
                         </div>
                     </button>
 
+                    <button id="card-report" onclick="openReportModal()" class="group bg-[#24594a] hover:bg-[#194035] border border-[#307360] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Izvještaj</h3>
+                            <p class="text-sm text-emerald-100/90 mt-1">Zbroj vrsta i kubika (m³) po radilištu i statusu za šumariju.</p>
+                        </div>
+                    </button>
+
                     <button id="card-export" onclick="exportToExcel()" class="group bg-[#2b5239] hover:bg-[#1f3d2a] border border-[#39684a] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
                         <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                             <i data-lucide="file-spreadsheet" class="w-7 h-7"></i>
@@ -332,9 +342,9 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Status *</label>
                             <select id="new-status" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                                <option value="Upisan">Upisan</option>
                                 <option value="Uplaćeno">Uplaćeno</option>
                                 <option value="Otpremljeno">Otpremljeno</option>
-                                <option value="Ostalo">Ostalo</option>
                             </select>
                         </div>
                     </div>
@@ -373,12 +383,12 @@
                         <input type="text" id="search-input" oninput="renderPaymentsTable()" placeholder="Pretraži po imenu, broju računa, stovarištu ili vrsti..." class="w-full bg-white border border-slate-200 rounded-2xl pl-11 pr-4 py-3.5 text-sm shadow-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div id="status-filter-bar" class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Status:</span>
                         <button type="button" data-status-filter="Sve" onclick="setStatusFilter('Sve')" class="status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-[#1b5e20] text-white shadow-sm">Sve</button>
+                        <button type="button" data-status-filter="Upisan" onclick="setStatusFilter('Upisan')" class="status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white border border-slate-200 text-slate-700 hover:bg-green-50">Upisan</button>
                         <button type="button" data-status-filter="Uplaćeno" onclick="setStatusFilter('Uplaćeno')" class="status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white border border-slate-200 text-slate-700 hover:bg-green-50">Uplaćeno</button>
                         <button type="button" data-status-filter="Otpremljeno" onclick="setStatusFilter('Otpremljeno')" class="status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white border border-slate-200 text-slate-700 hover:bg-green-50">Otpremljeno</button>
-                        <button type="button" data-status-filter="Ostalo" onclick="setStatusFilter('Ostalo')" class="status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white border border-slate-200 text-slate-700 hover:bg-green-50">Ostalo</button>
                     </div>
                 </div>
 
@@ -461,6 +471,54 @@
         </main>
     </div>
 
+    <!-- MODAL: IZVJEŠTAJ PO RADILIŠTU I STATUSIMA -->
+    <div id="modal-report" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <div class="bg-[#1b5e20] text-white px-6 py-4 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-extrabold">Izvještaj</h3>
+                    <p id="report-forestry-subtitle" class="text-xs text-green-100 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('modal-report')" class="p-1.5 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Radilište (stovarište)</label>
+                        <select id="report-depot" onchange="renderReportTable()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#2e7d32]"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Status</label>
+                        <select id="report-status" onchange="renderReportTable()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#2e7d32]">
+                            <option value="Ukupno">Ukupno (svi statusi)</option>
+                            <option value="Upisan">Upisan</option>
+                            <option value="Uplaćeno">Uplaćeno</option>
+                            <option value="Otpremljeno">Otpremljeno</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                    <th class="py-3 px-4">Vrsta drveta</th>
+                                    <th class="py-3 px-4 text-right report-col-upisan">Upisan (m³)</th>
+                                    <th class="py-3 px-4 text-right report-col-uplaceno">Uplaćeno (m³)</th>
+                                    <th class="py-3 px-4 text-right report-col-otpremljeno">Otpremljeno (m³)</th>
+                                    <th class="py-3 px-4 text-right">Ukupno (m³)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-tbody" class="divide-y divide-slate-100"></tbody>
+                            <tfoot id="report-tfoot" class="bg-green-50 border-t-2 border-[#1b5e20]/30 font-extrabold text-[#1b5e20]"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: ŠUMARIJE I UPRAVITELJI (ADMIN) -->
     <div id="modal-forestries-admin" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
@@ -469,7 +527,6 @@
                 <button onclick="closeModal('modal-forestries-admin')" class="p-1.5 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-5 space-y-5 overflow-y-auto">
-                <!-- Dodaj šumariju -->
                 <form onsubmit="addForestry(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
                     <div class="text-xs font-bold text-slate-600 uppercase">Dodaj novu šumariju</div>
                     <div class="flex flex-col sm:flex-row gap-2">
@@ -479,13 +536,11 @@
                     </div>
                 </form>
 
-                <!-- Popis šumarija (uređivanje i brisanje) -->
                 <div class="space-y-2">
                     <div class="text-xs font-bold text-slate-600 uppercase">Šumarije (uređivanje i brisanje)</div>
                     <div id="forestries-edit-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Dodaj upravitelja -->
                 <form onsubmit="addManager(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
                     <div class="text-xs font-bold text-slate-600 uppercase">Dodaj novog upravitelja</div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -496,7 +551,6 @@
                     <button type="submit" class="w-full bg-[#2f4a21] hover:bg-[#233818] text-white font-bold py-2.5 rounded-xl text-sm transition">Dodaj upravitelja</button>
                 </form>
 
-                <!-- Popis upravitelja (uređivanje lozinke, imena, šumarije i brisanje) -->
                 <div class="space-y-2">
                     <div class="text-xs font-bold text-slate-600 uppercase">Upravitelji (uređivanje i brisanje)</div>
                     <div id="managers-edit-list" class="space-y-2"></div>
@@ -535,7 +589,7 @@
                     <div><label class="block text-xs font-bold text-slate-500 uppercase mb-1">Količina (m³)</label><input type="number" id="edit-kolicina" step="0.01" min="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold"></div>
                     <div><label class="block text-xs font-bold text-slate-500 uppercase mb-1">Stovarište</label><select id="edit-stovariste" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></select></div>
                     <div><label class="block text-xs font-bold text-slate-500 uppercase mb-1">Prijevoznik</label><select id="edit-prijevoznik" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></select></div>
-                    <div><label class="block text-xs font-bold text-slate-500 uppercase mb-1">Status</label><select id="edit-status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold"><option value="Uplaćeno">Uplaćeno</option><option value="Otpremljeno">Otpremljeno</option><option value="Ostalo">Ostalo</option></select></div>
+                    <div><label class="block text-xs font-bold text-slate-500 uppercase mb-1">Status</label><select id="edit-status" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold"><option value="Upisan">Upisan</option><option value="Uplaćeno">Uplaćeno</option><option value="Otpremljeno">Otpremljeno</option></select></div>
                 </div>
                 <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                     <div id="admin-modal-actions-left" class="flex items-center gap-2">
@@ -641,6 +695,7 @@
 
     <script>
         const STORAGE_KEY = 'sumarija_djurdjenovac_evidencija_v2';
+        const OUTBOX_KEY = 'maloprodaja_outbox_v1';
         const SETTINGS_ROW_ID = 'evidencija_v2';
         const SUPABASE_URL = 'https://gqxefjdsniqssxryioga.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_5pGxcrXN6G8Gx6ZHsi10Ow_MbG3lSVt';
@@ -666,8 +721,16 @@
         let activeListKey = null;
 
         // ==========================================
-        // POMOĆNE ZA ŠUMARIJE I OVLASTI
+        // POMOĆNE ZA ŠUMARIJE, STATUSE I OVLASTI
         // ==========================================
+        function normalizeStatus(status) {
+            const s = String(status || '').trim().toLowerCase();
+            if (s === 'upisan' || s === 'upisano') return 'Upisan';
+            if (s === 'otpremljeno' || s === 'otpremljen') return 'Otpremljeno';
+            if (s === 'uplaćeno' || s === 'uplaćen' || s === 'uplaceno') return 'Uplaćeno';
+            return 'Upisan';
+        }
+
         function getForestryName(id) {
             return (state.forestries || []).find(f => f.id === id)?.name || 'Šumarija Đurđenovac';
         }
@@ -676,10 +739,79 @@
             return currentUser && (currentUser.role === 'admin' || currentUser.role === 'manager');
         }
 
-        function getVisibleCustomers() {
+        function getForestryCustomers() {
             if (!currentUser) return [];
             if (currentUser.role === 'admin') return state.customers;
             return state.customers.filter(c => (c.forestryId || 'sum_djurdjenovac') === currentUser.forestryId);
+        }
+
+        function getVisibleCustomers() {
+            const base = getForestryCustomers();
+            if (!currentUser) return [];
+            if (currentUser.role === 'user') {
+                return base.filter(c => normalizeStatus(c.status) === 'Uplaćeno');
+            }
+            return base;
+        }
+
+        // ==========================================
+        // OFFLINE OUTBOX RED ČEKANJA
+        // ==========================================
+        function loadOutbox() {
+            try {
+                const raw = localStorage.getItem(OUTBOX_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveOutbox(queue) {
+            try {
+                localStorage.setItem(OUTBOX_KEY, JSON.stringify(queue));
+            } catch {}
+        }
+
+        function enqueueOutbox(entry) {
+            const queue = loadOutbox();
+            const filtered = queue.filter(item => {
+                if (entry.type === 'customer' && item.type === 'customer' && String(item.clientId) === String(entry.clientId)) return false;
+                if (entry.type === item.type && (entry.type === 'settings' || entry.type === 'users')) return false;
+                return true;
+            });
+            filtered.push({ ...entry, ts: Date.now() });
+            saveOutbox(filtered);
+        }
+
+        async function flushOutbox() {
+            if (!navigator.onLine || !sbClient) return;
+            const queue = loadOutbox();
+            if (!queue.length) return;
+
+            const remaining = [];
+            for (const item of queue) {
+                try {
+                    if (item.type === 'settings') {
+                        await saveSettingsToSupabase();
+                    } else if (item.type === 'users') {
+                        await syncUsersToSupabase();
+                    } else if (item.type === 'customer') {
+                        const cust = state.customers.find(c => String(c.id) === String(item.clientId));
+                        if (cust) {
+                            const saved = await upsertCustomerToSupabase(cust);
+                            const idx = state.customers.findIndex(c => String(c.id) === String(item.clientId));
+                            if (idx !== -1 && saved) state.customers[idx] = saved;
+                        }
+                    } else if (item.type === 'delete_customer') {
+                        await deleteCustomerFromSupabase(item.customer);
+                    }
+                } catch {
+                    remaining.push(item);
+                }
+            }
+            saveOutbox(remaining);
+            if (remaining.length !== queue.length) saveLocalState();
         }
 
         // ==========================================
@@ -746,7 +878,7 @@
                 kolicina: parseFloat(c.kolicina) || 0,
                 stovariste: c.stovariste || '',
                 prijevoznik: c.prijevoznik || '',
-                status: c.status || 'Uplaćeno',
+                status: normalizeStatus(c.status),
                 datum: c.datum || null
             };
             if (c.forestryId) row.forestry_id = c.forestryId;
@@ -778,73 +910,60 @@
             const { error } = await q;
             if (error) throw error;
         }
-async function syncForestriesToSupabase() {
-    if (!sbClient) return;
-    const list = state.forestries || [];
-    if (!list.length) return;
 
-    const { data: existing, error: selErr } = await sbClient
-        .from('forestries')
-        .select('id, name, code');
-    if (selErr) throw selErr;
+        async function syncForestriesToSupabase() {
+            if (!sbClient) return;
+            const list = state.forestries || [];
+            if (!list.length) return;
 
-    const byName = new Map(
-        (existing || []).map(f => [(f.name || '').trim().toLowerCase(), f])
-    );
+            const { data: existing, error: selErr } = await sbClient
+                .from('forestries')
+                .select('id, name, code');
+            if (selErr) throw selErr;
 
-    const rows = list.map(f => {
-        const key = (f.name || '').trim().toLowerCase();
-        const match = byName.get(key);
-        const id = match ? match.id : f.id;
-        if (match) {
-            f.id = match.id;
+            const byName = new Map(
+                (existing || []).map(f => [(f.name || '').trim().toLowerCase(), f])
+            );
+
+            const rows = list.map(f => {
+                const key = (f.name || '').trim().toLowerCase();
+                const match = byName.get(key);
+                const id = match ? match.id : f.id;
+                if (match) f.id = match.id;
+                return { id, name: f.name, code: f.code || match?.code || '' };
+            });
+
+            const uniqueRows = Array.from(new Map(rows.map(r => [r.id, r])).values());
+            const { error } = await sbClient
+                .from('forestries')
+                .upsert(uniqueRows, { onConflict: 'id' });
+            if (error) throw error;
         }
-        return {
-            id,
-            name: f.name,
-            code: f.code || match?.code || ''
-        };
-    });
 
-    const uniqueRows = Array.from(
-        new Map(rows.map(r => [r.id, r])).values()
-    );
-
-    const { error } = await sbClient
-        .from('forestries')
-        .upsert(uniqueRows, { onConflict: 'id' });
-    if (error) throw error;
-}
-async function syncUsersToSupabase() {
-    if (!sbClient) return;
-    await syncForestriesToSupabase();
-    const { error: delErr } = await sbClient.from('app_users').delete().neq('id', 0);
-    if (delErr) throw delErr;
-    if (!state.users.length) return;
-   const { data: dbForestries } = await sbClient
-    .from('forestries')
-    .select('id');
-
-const validForestryIds = new Set([
-    ...(state.forestries || []).map(f => f.id),
-    ...(dbForestries || []).map(f => f.id)
-]);
-
-const rows = state.users.map(u => ({
-    username: u.username,
-    password: u.password,
-    role: u.role || 'user',
-    forestry_id: validForestryIds.has(u.forestryId) ? u.forestryId : null
-}));
-
-const { error: insErr } = await sbClient.from('app_users').insert(rows);
-if (insErr) throw insErr;
-}
-        
+        async function syncUsersToSupabase() {
+            if (!sbClient) return;
+            await syncForestriesToSupabase();
+            const { error: delErr } = await sbClient.from('app_users').delete().neq('id', 0);
+            if (delErr) throw delErr;
+            if (!state.users.length) return;
+            const { data: dbForestries } = await sbClient.from('forestries').select('id');
+            const validForestryIds = new Set([
+                ...(state.forestries || []).map(f => f.id),
+                ...(dbForestries || []).map(f => f.id)
+            ]);
+            const rows = state.users.map(u => ({
+                username: u.username,
+                password: u.password,
+                role: u.role || 'user',
+                forestry_id: validForestryIds.has(u.forestryId) ? u.forestryId : null
+            }));
+            const { error: insErr } = await sbClient.from('app_users').insert(rows);
+            if (insErr) throw insErr;
+        }
 
         async function loadStateFromSupabase() {
             const localFallback = loadLocalState();
-            if (!sbClient) return localFallback;
+            if (!sbClient || !navigator.onLine) return localFallback;
 
             try {
                 const [custRes, setRes, usersRes] = await Promise.all([
@@ -872,16 +991,19 @@ if (insErr) throw insErr;
                     }))
                     : localFallback.users;
 
+                const outbox = loadOutbox();
+                const mergedCustomers = outbox.length ? localFallback.customers : loadedCustomers;
+
                 return {
                     ...localFallback,
-                    customers: loadedCustomers,
+                    customers: mergedCustomers,
                     forestries: (Array.isArray(settingsData.forestries) && settingsData.forestries.length) ? settingsData.forestries : localFallback.forestries,
                     woodTypes: settingsData.woodTypes ?? localFallback.woodTypes,
                     depots: settingsData.depots ?? localFallback.depots,
                     carriers: settingsData.carriers ?? localFallback.carriers,
                     memorandumImage: settingsData.memorandumImage ?? localFallback.memorandumImage,
                     admin: settingsData.admin ?? localFallback.admin,
-                    users: loadedUsers
+                    users: outbox.length ? localFallback.users : loadedUsers
                 };
             } catch (err) {
                 console.warn('Supabase nedostupan, koristim localStorage:', err);
@@ -1004,7 +1126,8 @@ if (insErr) throw insErr;
                 if (!foundUser.forestryId) {
                     foundUser.forestryId = selectedForestry;
                     saveLocalState();
-                    syncUsersToSupabase().catch(() => {});
+                    enqueueOutbox({ type: 'users' });
+                    if (navigator.onLine) syncUsersToSupabase().catch(() => {});
                 } else if (foundUser.forestryId !== selectedForestry) {
                     errText.textContent = `Šumarija je zaključana na: ${getForestryName(foundUser.forestryId)}. Promjenu može izvršiti samo administrator.`;
                     errEl.classList.remove('hidden');
@@ -1028,6 +1151,7 @@ if (insErr) throw insErr;
                 ? 'Sve šumarije (Admin)'
                 : getForestryName(currentUser.forestryId);
             document.getElementById('login-password').value = '';
+            currentStatusFilter = currentUser.role === 'user' ? 'Uplaćeno' : 'Sve';
             updateDashboardUI();
             showView('dashboard');
             lucide.createIcons();
@@ -1074,12 +1198,13 @@ if (insErr) throw insErr;
             } else if (isManager) {
                 document.getElementById('dashboard-subtitle').textContent = `Upravitelj (${getForestryName(currentUser.forestryId)}) — vidite i uređujete svoju šumariju i svoje korisnike.`;
             } else {
-                document.getElementById('dashboard-subtitle').textContent = `Imate pravo pregleda osnovnih podataka kupaca (${getForestryName(currentUser?.forestryId)}).`;
+                document.getElementById('dashboard-subtitle').textContent = `Prikazuju se samo uplaćeni zapisi (${getForestryName(currentUser?.forestryId)}).`;
             }
 
             document.getElementById('stat-total-customers').textContent = getVisibleCustomers().length;
 
             document.getElementById('card-new-customer').classList.toggle('hidden', !canEditCustomers);
+            document.getElementById('card-report').classList.toggle('hidden', !canEditCustomers);
             document.getElementById('card-export').classList.toggle('hidden', !canEditCustomers);
             document.getElementById('card-settings').classList.toggle('hidden', !canEditCustomers);
             document.getElementById('card-backup-json').classList.toggle('hidden', !isAdmin);
@@ -1121,6 +1246,108 @@ if (insErr) throw insErr;
         }
 
         // ==========================================
+        // IZVJEŠTAJ (ADMIN / UPRAVITELJ)
+        // ==========================================
+        function openReportModal() {
+            if (!isAdminOrManager()) return;
+            const isAdmin = currentUser.role === 'admin';
+            document.getElementById('report-forestry-subtitle').textContent = isAdmin
+                ? `Šumarija: ${getForestryName(currentUser.forestryId)} (i ukupno u bazi)`
+                : `Šumarija: ${getForestryName(currentUser.forestryId)}`;
+
+            const forestryRows = getForestryCustomers();
+            const depotsSet = new Set([
+                ...(state.depots || []),
+                ...forestryRows.map(c => c.stovariste).filter(Boolean)
+            ]);
+            const depotOptions = [
+                { value: 'Ukupno', label: 'Ukupno (sva radilišta)' },
+                ...Array.from(depotsSet).map(d => ({ value: d, label: d }))
+            ];
+            populateSelect('report-depot', depotOptions, 'Ukupno');
+            document.getElementById('report-status').value = 'Ukupno';
+
+            renderReportTable();
+            document.getElementById('modal-report').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderReportTable() {
+            const depot = document.getElementById('report-depot')?.value || 'Ukupno';
+            const statusMode = document.getElementById('report-status')?.value || 'Ukupno';
+
+            const rows = getForestryCustomers().filter(c => {
+                if (depot !== 'Ukupno' && (c.stovariste || '') !== depot) return false;
+                return true;
+            });
+
+            const woodSet = new Set([
+                ...(state.woodTypes || []),
+                ...rows.map(c => c.vrsta || 'Nepoznato')
+            ]);
+
+            const map = new Map();
+            woodSet.forEach(w => map.set(w, { upisan: 0, uplaceno: 0, otpremljeno: 0 }));
+
+            rows.forEach(c => {
+                const w = c.vrsta || 'Nepoznato';
+                if (!map.has(w)) map.set(w, { upisan: 0, uplaceno: 0, otpremljeno: 0 });
+                const bucket = map.get(w);
+                const qty = parseFloat(c.kolicina) || 0;
+                const st = normalizeStatus(c.status);
+                if (st === 'Upisan') bucket.upisan += qty;
+                else if (st === 'Uplaćeno') bucket.uplaceno += qty;
+                else if (st === 'Otpremljeno') bucket.otpremljeno += qty;
+            });
+
+            const showAllCols = statusMode === 'Ukupno';
+            document.querySelectorAll('.report-col-upisan').forEach(el => el.classList.toggle('hidden', !showAllCols && statusMode !== 'Upisan'));
+            document.querySelectorAll('.report-col-uplaceno').forEach(el => el.classList.toggle('hidden', !showAllCols && statusMode !== 'Uplaćeno'));
+            document.querySelectorAll('.report-col-otpremljeno').forEach(el => el.classList.toggle('hidden', !showAllCols && statusMode !== 'Otpremljeno'));
+
+            const tbody = document.getElementById('report-tbody');
+            const tfoot = document.getElementById('report-tfoot');
+            tbody.innerHTML = '';
+
+            let sumUpisan = 0, sumUplaceno = 0, sumOtpremljeno = 0, sumTotal = 0;
+
+            Array.from(map.entries()).forEach(([wood, b]) => {
+                const totalForStatus = statusMode === 'Ukupno'
+                    ? b.upisan + b.uplaceno + b.otpremljeno
+                    : statusMode === 'Upisan' ? b.upisan
+                    : statusMode === 'Uplaćeno' ? b.uplaceno
+                    : b.otpremljeno;
+
+                if (!showAllCols && totalForStatus === 0 && !(state.woodTypes || []).includes(wood)) return;
+
+                sumUpisan += b.upisan;
+                sumUplaceno += b.uplaceno;
+                sumOtpremljeno += b.otpremljeno;
+                sumTotal += totalForStatus;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(wood)}</td>
+                    <td class="py-2.5 px-4 text-right report-col-upisan ${(!showAllCols && statusMode !== 'Upisan') ? 'hidden' : ''}">${formatDecimalHR(b.upisan)}</td>
+                    <td class="py-2.5 px-4 text-right report-col-uplaceno ${(!showAllCols && statusMode !== 'Uplaćeno') ? 'hidden' : ''}">${formatDecimalHR(b.uplaceno)}</td>
+                    <td class="py-2.5 px-4 text-right report-col-otpremljeno ${(!showAllCols && statusMode !== 'Otpremljeno') ? 'hidden' : ''}">${formatDecimalHR(b.otpremljeno)}</td>
+                    <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatDecimalHR(totalForStatus)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3 px-4">UKUPNO</td>
+                    <td class="py-3 px-4 text-right report-col-upisan ${(!showAllCols && statusMode !== 'Upisan') ? 'hidden' : ''}">${formatDecimalHR(sumUpisan)}</td>
+                    <td class="py-3 px-4 text-right report-col-uplaceno ${(!showAllCols && statusMode !== 'Uplaćeno') ? 'hidden' : ''}">${formatDecimalHR(sumUplaceno)}</td>
+                    <td class="py-3 px-4 text-right report-col-otpremljeno ${(!showAllCols && statusMode !== 'Otpremljeno') ? 'hidden' : ''}">${formatDecimalHR(sumOtpremljeno)}</td>
+                    <td class="py-3 px-4 text-right">${formatDecimalHR(sumTotal)}</td>
+                </tr>
+            `;
+        }
+
+        // ==========================================
         // NOVI KUPAC
         // ==========================================
         function openNewCustomerView() {
@@ -1128,6 +1355,7 @@ if (insErr) throw insErr;
             document.getElementById('new-customer-form').reset();
             document.getElementById('new-rbr').value = getNextRbr();
             document.getElementById('new-datum').value = getTodayISO();
+            document.getElementById('new-status').value = 'Upisan';
             populateSelect('new-vrsta', state.woodTypes);
             populateSelect('new-stovariste', state.depots);
             populateSelect('new-prijevoznik', state.carriers);
@@ -1167,22 +1395,30 @@ if (insErr) throw insErr;
                 kolicina: parseFloat(document.getElementById('new-kolicina').value) || 0,
                 stovariste: document.getElementById('new-stovariste').value,
                 prijevoznik: document.getElementById('new-prijevoznik').value,
-                status: document.getElementById('new-status').value,
+                status: normalizeStatus(document.getElementById('new-status').value),
                 datum: document.getElementById('new-datum').value
             };
 
-            try {
-                const saved = await upsertCustomerToSupabase(newCust);
-                state.customers.push(saved || newCust);
-                saveLocalState();
-                showToast(`Kupac "${newCust.ime}" je spremljen u bazu!`);
-                showView('dashboard');
-            } catch (err) {
-                state.customers.push(newCust);
-                saveLocalState();
-                showToast('Spremljeno lokalno, ali Supabase je javio grešku: ' + err.message, 'error');
-                showView('dashboard');
+            state.customers.push(newCust);
+            saveLocalState();
+            enqueueOutbox({ type: 'customer', clientId: newCust.id });
+
+            if (navigator.onLine && sbClient) {
+                try {
+                    const saved = await upsertCustomerToSupabase(newCust);
+                    const idx = state.customers.findIndex(c => String(c.id) === String(newCust.id));
+                    if (idx !== -1 && saved) state.customers[idx] = saved;
+                    saveLocalState();
+                    saveOutbox(loadOutbox().filter(q => !(q.type === 'customer' && String(q.clientId) === String(newCust.id))));
+                    showToast(`Kupac "${newCust.ime}" je spremljen u bazu!`);
+                } catch (err) {
+                    showToast('Spremljeno lokalno (u redu za sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast(`Offline: kupac "${newCust.ime}" spremljen lokalno.`);
             }
+            showView('dashboard');
         }
 
         // ==========================================
@@ -1209,24 +1445,50 @@ if (insErr) throw insErr;
         }
 
         function setStatusFilter(status) {
-            currentStatusFilter = status;
+            if (currentUser && currentUser.role === 'user') {
+                currentStatusFilter = 'Uplaćeno';
+            } else {
+                currentStatusFilter = status;
+            }
             document.querySelectorAll('.status-filter-btn').forEach(btn => {
-                const isActive = btn.getAttribute('data-status-filter') === status;
-                btn.className = isActive
-                    ? 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-[#1b5e20] text-white shadow-sm'
-                    : 'status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-white border border-slate-200 text-slate-700 hover:bg-green-50';
+                const filterVal = btn.getAttribute('data-status-filter');
+                if (currentUser && currentUser.role === 'user') {
+                    btn.classList.toggle('hidden', filterVal !== 'Uplaćeno');
+                } else {
+                    btn.classList.remove('hidden');
+                }
+                const isActive = filterVal === currentStatusFilter;
+                btn.className = `${btn.className.includes('hidden') ? 'hidden ' : ''}status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition ` + (isActive
+                    ? 'bg-[#1b5e20] text-white shadow-sm'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-green-50');
             });
             renderPaymentsTable();
         }
 
         function getStatusBadgeClass(status) {
-            const s = (status || '').toLowerCase();
-            if (s === 'uplaćeno') return 'bg-green-100 text-green-800 border-green-200';
-            if (s === 'otpremljeno') return 'bg-blue-100 text-blue-800 border-blue-200';
-            return 'bg-slate-100 text-slate-700 border-slate-200';
+            const s = normalizeStatus(status);
+            if (s === 'Uplaćeno') return 'bg-green-100 text-green-800 border-green-200';
+            if (s === 'Otpremljeno') return 'bg-blue-100 text-blue-800 border-blue-200';
+            return 'bg-amber-100 text-amber-800 border-amber-200';
         }
 
         function renderPaymentsTable() {
+            const isUserRole = currentUser && currentUser.role === 'user';
+            if (isUserRole) currentStatusFilter = 'Uplaćeno';
+
+            document.querySelectorAll('.status-filter-btn').forEach(btn => {
+                const filterVal = btn.getAttribute('data-status-filter');
+                btn.classList.toggle('hidden', isUserRole && filterVal !== 'Uplaćeno');
+                const isActive = filterVal === currentStatusFilter;
+                btn.classList.toggle('bg-[#1b5e20]', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+                btn.classList.toggle('bg-white', !isActive);
+                btn.classList.toggle('border', !isActive);
+                btn.classList.toggle('border-slate-200', !isActive);
+                btn.classList.toggle('text-slate-700', !isActive);
+            });
+
             const fFilter = document.getElementById('payments-forestry-filter');
             const isAdmin = currentUser && currentUser.role === 'admin';
             if (fFilter) {
@@ -1258,11 +1520,9 @@ if (insErr) throw insErr;
                     (c.vrsta || '').toLowerCase().includes(query);
                 if (!matchesSearch) return false;
 
-                const st = (c.status || '').toLowerCase().trim();
-                if (currentStatusFilter === 'Uplaćeno') return st === 'uplaćeno';
-                if (currentStatusFilter === 'Otpremljeno') return st === 'otpremljeno';
-                if (currentStatusFilter === 'Ostalo') return st !== 'uplaćeno' && st !== 'otpremljeno';
-                return true;
+                const st = normalizeStatus(c.status);
+                if (currentStatusFilter === 'Sve') return true;
+                return st === currentStatusFilter;
             });
 
             filtered.sort((a, b) => {
@@ -1284,6 +1544,7 @@ if (insErr) throw insErr;
             empty.classList.add('hidden');
 
             filtered.forEach(c => {
+                const stLabel = normalizeStatus(c.status);
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-green-50/50 transition';
                 tr.innerHTML = `
@@ -1294,7 +1555,7 @@ if (insErr) throw insErr;
                     <td class="py-3.5 px-4 text-slate-600 text-xs sm:text-sm">${escapeHtml(c.stovariste)}</td>
                     <td class="py-3.5 px-4 text-right font-semibold text-slate-800 hidden sm:table-cell">${formatDecimalHR(c.kolicina)} m³</td>
                     <td class="py-3.5 px-4 text-center hidden md:table-cell">
-                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(c.status)}">${escapeHtml(c.status)}</span>
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(stLabel)}">${escapeHtml(stLabel)}</span>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1309,6 +1570,7 @@ if (insErr) throw insErr;
             if (!cust) return;
             activeCustomerId = cust.id;
             const canEdit = isAdminOrManager();
+            const normStatus = normalizeStatus(cust.status);
 
             document.getElementById('edit-id').value = cust.id;
             document.getElementById('edit-rbr').value = cust.rbr;
@@ -1321,7 +1583,7 @@ if (insErr) throw insErr;
             document.getElementById('edit-telefon').value = cust.telefon || '';
             document.getElementById('edit-datum').value = cust.datum || '';
             document.getElementById('edit-kolicina').value = Number(cust.kolicina || 0).toFixed(2);
-            document.getElementById('edit-status').value = cust.status || 'Uplaćeno';
+            document.getElementById('edit-status').value = normStatus;
 
             populateSelect('edit-vrsta', state.woodTypes, cust.vrsta);
             populateSelect('edit-stovariste', state.depots, cust.stovariste);
@@ -1329,8 +1591,8 @@ if (insErr) throw insErr;
 
             document.getElementById('modal-cust-title').textContent = cust.ime;
             document.getElementById('modal-cust-subtitle').textContent = canEdit
-                ? `Redni broj: ${cust.rbr} | Status: ${cust.status} | ${getForestryName(cust.forestryId)}`
-                : `Status: ${cust.status}`;
+                ? `Redni broj: ${cust.rbr} | Status: ${normStatus} | ${getForestryName(cust.forestryId)}`
+                : `Status: ${normStatus}`;
 
             const readonlyNotice = document.getElementById('readonly-notice');
             const adminLeftActions = document.getElementById('admin-modal-actions-left');
@@ -1367,13 +1629,20 @@ if (insErr) throw insErr;
             if (idx === -1) return;
 
             if (!isAdminOrManager()) {
-                state.customers[idx].status = document.getElementById('edit-status').value;
+                state.customers[idx].status = normalizeStatus(document.getElementById('edit-status').value);
                 saveLocalState();
-                try {
-                    await upsertCustomerToSupabase(state.customers[idx]);
-                    showToast(`Status kupca "${state.customers[idx].ime}" je spremljen u bazu.`);
-                } catch (err) {
-                    showToast('Spremljeno lokalno, greška u bazi: ' + err.message, 'error');
+                enqueueOutbox({ type: 'customer', clientId: state.customers[idx].id });
+                if (navigator.onLine && sbClient) {
+                    try {
+                        await upsertCustomerToSupabase(state.customers[idx]);
+                        saveOutbox(loadOutbox().filter(q => !(q.type === 'customer' && String(q.clientId) === String(state.customers[idx].id))));
+                        showToast(`Status kupca "${state.customers[idx].ime}" je spremljen u bazu.`);
+                    } catch (err) {
+                        showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                    }
+                } else {
+                    setSyncStatus('Offline (čeka sink.)', 'warn');
+                    showToast('Offline: status spremljen lokalno.');
                 }
                 renderPaymentsTable();
                 closeModal('modal-customer');
@@ -1395,17 +1664,26 @@ if (insErr) throw insErr;
                 kolicina: parseFloat(document.getElementById('edit-kolicina').value) || 0,
                 stovariste: document.getElementById('edit-stovariste').value,
                 prijevoznik: document.getElementById('edit-prijevoznik').value,
-                status: document.getElementById('edit-status').value
+                status: normalizeStatus(document.getElementById('edit-status').value)
             };
 
             state.customers[idx] = updated;
             saveLocalState();
-            try {
-                const saved = await upsertCustomerToSupabase(updated);
-                if (saved) state.customers[idx] = saved;
-                showToast('Podaci kupca su ažurirani u bazi.');
-            } catch (err) {
-                showToast('Spremljeno lokalno, greška u bazi: ' + err.message, 'error');
+            enqueueOutbox({ type: 'customer', clientId: updated.id });
+
+            if (navigator.onLine && sbClient) {
+                try {
+                    const saved = await upsertCustomerToSupabase(updated);
+                    if (saved) state.customers[idx] = saved;
+                    saveLocalState();
+                    saveOutbox(loadOutbox().filter(q => !(q.type === 'customer' && String(q.clientId) === String(updated.id))));
+                    showToast('Podaci kupca su ažurirani u bazi.');
+                } catch (err) {
+                    showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: promjene spremljene lokalno.');
             }
             renderPaymentsTable();
             closeModal('modal-customer');
@@ -1417,11 +1695,19 @@ if (insErr) throw insErr;
             if (!cust) return;
             state.customers = state.customers.filter(c => String(c.id) !== String(activeCustomerId));
             saveLocalState();
-            try {
-                await deleteCustomerFromSupabase(cust);
-                showToast(`Kupac "${cust.ime}" je obrisan iz baze.`, 'info');
-            } catch (err) {
-                showToast('Obrisano lokalno, greška u bazi: ' + err.message, 'error');
+            enqueueOutbox({ type: 'delete_customer', customer: cust });
+
+            if (navigator.onLine && sbClient) {
+                try {
+                    await deleteCustomerFromSupabase(cust);
+                    saveOutbox(loadOutbox().filter(q => !(q.type === 'delete_customer' && String(q.customer?.id) === String(cust.id))));
+                    showToast(`Kupac "${cust.ime}" je obrisan iz baze.`, 'info');
+                } catch (err) {
+                    showToast('Obrisano lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: brisanje spremljeno za sinkronizaciju.', 'info');
             }
             renderPaymentsTable();
             closeModal('modal-customer');
@@ -1592,7 +1878,7 @@ if (insErr) throw insErr;
             if (!isAdminOrManager() || typeof XLSX === 'undefined') return;
             const list = getVisibleCustomers();
             const headers = ['Redni broj', 'Šumarija', 'Br. računa', 'Ime i prezime', 'Br. osobne', 'OIB', 'Adresa', 'Mjesto', 'Telefon', 'Vrsta drveta', 'Količina (m³)', 'Stovarište', 'Prijevoznik', 'Status', 'Datum'];
-            const rows = [headers, ...list.map(c => [c.rbr, getForestryName(c.forestryId), String(c.racun || ''), String(c.ime || ''), String(c.osobna || ''), String(c.oib || ''), String(c.adresa || ''), String(c.mjesto || ''), String(c.telefon || ''), String(c.vrsta || ''), Number(parseFloat(c.kolicina || 0).toFixed(2)), String(c.stovariste || ''), String(c.prijevoznik || ''), String(c.status || ''), formatDateHR(c.datum)])];
+            const rows = [headers, ...list.map(c => [c.rbr, getForestryName(c.forestryId), String(c.racun || ''), String(c.ime || ''), String(c.osobna || ''), String(c.oib || ''), String(c.adresa || ''), String(c.mjesto || ''), String(c.telefon || ''), String(c.vrsta || ''), Number(parseFloat(c.kolicina || 0).toFixed(2)), String(c.stovariste || ''), String(c.prijevoznik || ''), normalizeStatus(c.status), formatDateHR(c.datum)])];
             const ws = XLSX.utils.aoa_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Evidencija');
@@ -1628,7 +1914,7 @@ if (insErr) throw insErr;
                     saveLocalState();
                     populateLoginDropdown();
                     updateDashboardUI();
-                    if (sbClient) {
+                    if (sbClient && navigator.onLine) {
                         await saveSettingsToSupabase();
                         await syncUsersToSupabase();
                         for (const c of state.customers) {
@@ -1659,7 +1945,7 @@ if (insErr) throw insErr;
         function renderForestriesEditList() {
             const box = document.getElementById('forestries-edit-list');
             box.innerHTML = '';
-            state.forestries.forEach((f, idx) => {
+            state.forestries.forEach((f) => {
                 const div = document.createElement('div');
                 div.className = 'flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
                 div.innerHTML = `
@@ -1780,11 +2066,18 @@ if (insErr) throw insErr;
 
         async function persistSettingsWithToast(msg) {
             saveLocalState();
-            try {
-                await saveSettingsToSupabase();
-                showToast(msg);
-            } catch (err) {
-                showToast('Spremljeno lokalno, greška u bazi: ' + err.message, 'error');
+            enqueueOutbox({ type: 'settings' });
+            if (navigator.onLine && sbClient) {
+                try {
+                    await saveSettingsToSupabase();
+                    saveOutbox(loadOutbox().filter(q => q.type !== 'settings'));
+                    showToast(msg);
+                } catch (err) {
+                    showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: postavke spremljene lokalno.');
             }
         }
 
@@ -1858,11 +2151,18 @@ if (insErr) throw insErr;
         async function persistUsersWithToast(msg) {
             saveLocalState();
             populateLoginDropdown();
-            try {
-                await syncUsersToSupabase();
-                showToast(msg);
-            } catch (err) {
-                showToast('Spremljeno lokalno, greška u bazi: ' + err.message, 'error');
+            enqueueOutbox({ type: 'users' });
+            if (navigator.onLine && sbClient) {
+                try {
+                    await syncUsersToSupabase();
+                    saveOutbox(loadOutbox().filter(q => q.type !== 'users'));
+                    showToast(msg);
+                } catch (err) {
+                    showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: korisnici spremljeni lokalno.');
             }
         }
 
@@ -1974,6 +2274,7 @@ if (insErr) throw insErr;
             }
             setSyncStatus('Sinkronizacija...', 'neutral');
             try {
+                await flushOutbox();
                 state = await loadStateFromSupabase();
                 saveLocalState();
                 populateLoginDropdown();
@@ -1981,7 +2282,8 @@ if (insErr) throw insErr;
                     updateDashboardUI();
                     if (!document.getElementById('view-payments').classList.contains('hidden')) renderPaymentsTable();
                 }
-                setSyncStatus('Sinkronizirano', 'ok');
+                const pending = loadOutbox().length;
+                setSyncStatus(pending ? `Čeka (${pending})` : 'Sinkronizirano', pending ? 'warn' : 'ok');
             } catch (e) {
                 console.error('Greška pri sinkronizaciji:', e);
                 setSyncStatus('Greška veze', 'err');
@@ -1991,6 +2293,9 @@ if (insErr) throw insErr;
         window.addEventListener('online', () => syncNow());
         window.addEventListener('offline', () => setSyncStatus('Offline', 'warn'));
         window.addEventListener('DOMContentLoaded', async () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
             populateLoginDropdown();
             lucide.createIcons();
             await syncNow();
@@ -1998,3 +2303,4 @@ if (insErr) throw insErr;
     </script>
 </body>
 </html>
+```[cite: 7]
