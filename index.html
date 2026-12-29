@@ -778,7 +778,34 @@
             const { error } = await q;
             if (error) throw error;
         }
+async function syncForestriesToSupabase() {
+    if (!sbClient || !Array.isArray(state.forestries) || !state.forestries.length) return;
+    const rows = state.forestries.map(f => ({
+        id: f.id,
+        name: f.name,
+        code: f.code || ''
+    }));
+    const { error } = await sbClient
+        .from('forestries')
+        .upsert(rows, { onConflict: 'id' });
+    if (error) throw error;
+}
 
+async function syncUsersToSupabase() {
+    if (!sbClient) return;
+    await syncForestriesToSupabase();
+    const { error: delErr } = await sbClient.from('app_users').delete().neq('id', 0);
+    if (delErr) throw delErr;
+    if (!state.users.length) return;
+    const rows = state.users.map(u => ({
+        username: u.username,
+        password: u.password,
+        role: u.role || 'user',
+        forestry_id: u.forestryId || null
+    }));
+    const { error: insErr } = await sbClient.from('app_users').insert(rows);
+    if (insErr) throw insErr;
+}
         async function syncUsersToSupabase() {
             if (!sbClient) return;
             const { error: delErr } = await sbClient.from('app_users').delete().neq('id', 0);
