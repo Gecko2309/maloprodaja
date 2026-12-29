@@ -779,18 +779,42 @@
             if (error) throw error;
         }
 async function syncForestriesToSupabase() {
-    if (!sbClient || !Array.isArray(state.forestries) || !state.forestries.length) return;
-    const rows = state.forestries.map(f => ({
-        id: f.id,
-        name: f.name,
-        code: f.code || ''
-    }));
+    if (!sbClient) return;
+    const list = state.forestries || [];
+    if (!list.length) return;
+
+    const { data: existing, error: selErr } = await sbClient
+        .from('forestries')
+        .select('id, name, code');
+    if (selErr) throw selErr;
+
+    const byName = new Map(
+        (existing || []).map(f => [(f.name || '').trim().toLowerCase(), f])
+    );
+
+    const rows = list.map(f => {
+        const key = (f.name || '').trim().toLowerCase();
+        const match = byName.get(key);
+        const id = match ? match.id : f.id;
+        if (match) {
+            f.id = match.id;
+        }
+        return {
+            id,
+            name: f.name,
+            code: f.code || match?.code || ''
+        };
+    });
+
+    const uniqueRows = Array.from(
+        new Map(rows.map(r => [r.id, r])).values()
+    );
+
     const { error } = await sbClient
         .from('forestries')
-        .upsert(rows, { onConflict: 'id' });
+        .upsert(uniqueRows, { onConflict: 'id' });
     if (error) throw error;
 }
-
 async function syncUsersToSupabase() {
     if (!sbClient) return;
     await syncForestriesToSupabase();
