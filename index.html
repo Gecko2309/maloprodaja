@@ -797,29 +797,26 @@ async function syncUsersToSupabase() {
     const { error: delErr } = await sbClient.from('app_users').delete().neq('id', 0);
     if (delErr) throw delErr;
     if (!state.users.length) return;
-    const rows = state.users.map(u => ({
-        username: u.username,
-        password: u.password,
-        role: u.role || 'user',
-        forestry_id: u.forestryId || null
-    }));
-    const { error: insErr } = await sbClient.from('app_users').insert(rows);
-    if (insErr) throw insErr;
+   const { data: dbForestries } = await sbClient
+    .from('forestries')
+    .select('id');
+
+const validForestryIds = new Set([
+    ...(state.forestries || []).map(f => f.id),
+    ...(dbForestries || []).map(f => f.id)
+]);
+
+const rows = state.users.map(u => ({
+    username: u.username,
+    password: u.password,
+    role: u.role || 'user',
+    forestry_id: validForestryIds.has(u.forestryId) ? u.forestryId : null
+}));
+
+const { error: insErr } = await sbClient.from('app_users').insert(rows);
+if (insErr) throw insErr;
 }
-        async function syncUsersToSupabase() {
-            if (!sbClient) return;
-            const { error: delErr } = await sbClient.from('app_users').delete().neq('id', 0);
-            if (delErr) throw delErr;
-            if (!state.users.length) return;
-            const rows = state.users.map(u => ({
-                username: u.username,
-                password: u.password,
-                role: u.role || 'user',
-                forestry_id: u.forestryId || null
-            }));
-            const { error: insErr } = await sbClient.from('app_users').insert(rows);
-            if (insErr) throw insErr;
-        }
+        
 
         async function loadStateFromSupabase() {
             const localFallback = loadLocalState();
