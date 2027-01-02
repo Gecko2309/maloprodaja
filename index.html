@@ -449,15 +449,15 @@
                     </button>
                     <button id="btn-set-wood" onclick="openListSettingModal('woodTypes', 'Vrste drveta')" class="bg-white hover:bg-green-50/70 border border-slate-200 hover:border-[#2e7d32] rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-green-100 text-[#1b5e20] flex items-center justify-center shrink-0"><i data-lucide="tree-pine" class="w-6 h-6"></i></div>
-                        <div><h3 class="font-bold text-slate-900">Vrsta drveta</h3><p class="text-xs text-slate-500 mt-0.5">Po ulogiranoj šumariji</p></div>
+                        <div><h3 class="font-bold text-slate-900">Vrsta drveta</h3><p class="text-xs text-slate-500 mt-0.5">Po šumariji i globalno</p></div>
                     </button>
                     <button id="btn-set-depots" onclick="openListSettingModal('depots', 'Stovarišta')" class="bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-500 rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-6 h-6"></i></div>
-                        <div><h3 class="font-bold text-slate-900">Stovarište</h3><p class="text-xs text-slate-500 mt-0.5">Po ulogiranoj šumariji</p></div>
+                        <div><h3 class="font-bold text-slate-900">Stovarište</h3><p class="text-xs text-slate-500 mt-0.5">Po šumariji i globalno</p></div>
                     </button>
                     <button id="btn-set-carriers" onclick="openListSettingModal('carriers', 'Prijevoznici')" class="bg-white hover:bg-teal-50/70 border border-slate-200 hover:border-teal-500 rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-6 h-6"></i></div>
-                        <div><h3 class="font-bold text-slate-900">Prijevoznik</h3><p class="text-xs text-slate-500 mt-0.5">Po ulogiranoj šumariji</p></div>
+                        <div><h3 class="font-bold text-slate-900">Prijevoznik</h3><p class="text-xs text-slate-500 mt-0.5">Po šumariji i globalno</p></div>
                     </button>
                     <button id="btn-set-users" onclick="openUsersModal()" class="bg-white hover:bg-sky-50/70 border border-slate-200 hover:border-sky-500 rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-6 h-6"></i></div>
@@ -618,16 +618,26 @@
 
     <!-- MODAL: ŠIFRARNICI -->
     <div id="modal-list-setting" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden fade-in">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-[#1b5e20] text-white px-6 py-4 flex items-center justify-between">
                 <h3 id="list-setting-title" class="text-lg font-extrabold">Postavke</h3>
                 <button onclick="closeModal('modal-list-setting')" class="p-1.5 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto">
-                <form onsubmit="addListItem(event)" class="flex gap-2">
-                    <input type="text" id="list-new-item" required placeholder="Unesite novi naziv..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] outline-none">
-                    <button type="submit" class="bg-[#1b5e20] hover:bg-[#144318] text-white font-bold px-4 rounded-xl text-sm transition flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Dodaj</button>
+                <form onsubmit="addListItem(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <div class="flex gap-2">
+                        <input type="text" id="list-new-item" required placeholder="Unesite novi naziv..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] outline-none">
+                        <button type="submit" class="bg-[#1b5e20] hover:bg-[#144318] text-white font-bold px-4 rounded-xl text-sm transition flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Dodaj</button>
+                    </div>
+                    <div id="list-scope-wrap" class="hidden flex items-center gap-2">
+                        <label for="list-scope-select" class="text-xs font-bold text-slate-600 whitespace-nowrap">Vrijedi za:</label>
+                        <select id="list-scope-select" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#2e7d32]"></select>
+                    </div>
                 </form>
+                <div id="list-filter-wrap" class="hidden flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-500 uppercase">Prikaz stavki:</span>
+                    <select id="list-filter-select" onchange="renderListSettingItems()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#2e7d32]"></select>
+                </div>
                 <ul id="list-setting-items" class="space-y-2"></ul>
             </div>
         </div>
@@ -758,9 +768,9 @@
             const defaultFid = (targetState.forestries?.[0]?.id) || 'sum_djurdjenovac';
             if (!targetState.forestrySettings[defaultFid]) {
                 targetState.forestrySettings[defaultFid] = {
-                    woodTypes: Array.isArray(targetState.woodTypes) ? [...targetState.woodTypes] : [...DEFAULT_STATE.woodTypes],
-                    depots: Array.isArray(targetState.depots) ? [...targetState.depots] : [...DEFAULT_STATE.depots],
-                    carriers: Array.isArray(targetState.carriers) ? [...targetState.carriers] : [...DEFAULT_STATE.carriers]
+                    woodTypes: [],
+                    depots: [],
+                    carriers: []
                 };
             }
             return targetState;
@@ -773,16 +783,35 @@
         function ensureForestryLists(forestryId) {
             const fid = getActiveForestryId(forestryId);
             migrateForestrySettings(state);
+
             if (!state.forestrySettings[fid]) {
-                const seedFid = state.forestries?.[0]?.id || 'sum_djurdjenovac';
-                const seed = state.forestrySettings[seedFid] || {};
                 state.forestrySettings[fid] = {
-                    woodTypes: Array.isArray(seed.woodTypes) ? [...seed.woodTypes] : [...(state.woodTypes || [])],
-                    depots: Array.isArray(seed.depots) ? [...seed.depots] : [...(state.depots || [])],
-                    carriers: Array.isArray(seed.carriers) ? [...seed.carriers] : [...(state.carriers || [])]
+                    woodTypes: [],
+                    depots: [],
+                    carriers: []
                 };
             }
-            return state.forestrySettings[fid];
+
+            const mergeUnique = (globalArr, localArr) => {
+                const seen = new Set();
+                const out = [];
+                [...(Array.isArray(globalArr) ? globalArr : []), ...(Array.isArray(localArr) ? localArr : [])].forEach(item => {
+                    const val = String(item || '').trim();
+                    const key = val.toLowerCase();
+                    if (val && !seen.has(key)) {
+                        seen.add(key);
+                        out.push(val);
+                    }
+                });
+                return out;
+            };
+
+            const local = state.forestrySettings[fid];
+            return {
+                woodTypes: mergeUnique(state.woodTypes, local.woodTypes),
+                depots: mergeUnique(state.depots, local.depots),
+                carriers: mergeUnique(state.carriers, local.carriers)
+            };
         }
 
         function getForestryCustomers(explicitForestryId = null) {
@@ -2182,28 +2211,117 @@
         }
 
         // ==========================================
-        // POSTAVKE: ŠIFRARNICI PO ŠUMARIJI, KORISNICI, ADMIN, MEMO
+        // POSTAVKE: ŠIFRARNICI (GLOBALNO + PO ŠUMARIJI), KORISNICI, ADMIN, MEMO
         // ==========================================
         function openListSettingModal(key, title) {
             if (!isAdminOrManager()) return;
             activeListKey = key;
+            const isAdmin = currentUser.role === 'admin';
             const fid = getActiveForestryId();
-            ensureForestryLists(fid);
-            document.getElementById('list-setting-title').textContent = `${title} — ${getForestryName(fid)}`;
+
+            document.getElementById('list-setting-title').textContent = isAdmin
+                ? `${title} — Sve šumarije`
+                : `${title} — ${getForestryName(fid)}`;
             document.getElementById('list-new-item').value = '';
+
+            const scopeWrap = document.getElementById('list-scope-wrap');
+            const filterWrap = document.getElementById('list-filter-wrap');
+
+            scopeWrap.classList.toggle('hidden', !isAdmin);
+            filterWrap.classList.toggle('hidden', !isAdmin);
+
+            if (isAdmin) {
+                const options = [
+                    { value: 'GLOBAL', label: 'Sve šumarije (globalno)' },
+                    ...state.forestries.map(f => ({ value: f.id, label: f.name }))
+                ];
+                populateSelect('list-scope-select', options, 'GLOBAL');
+                populateSelect('list-filter-select', [
+                    { value: 'ALL', label: 'Sve (globalno + sve šumarije)' },
+                    ...options
+                ], 'ALL');
+            }
+
             renderListSettingItems();
             document.getElementById('modal-list-setting').classList.remove('hidden');
             lucide.createIcons();
         }
 
+        function getListTargetArray(scopeId, key) {
+            if (scopeId === 'GLOBAL') {
+                if (!Array.isArray(state[key])) state[key] = [];
+                return state[key];
+            }
+            if (!state.forestrySettings[scopeId]) {
+                state.forestrySettings[scopeId] = { woodTypes: [], depots: [], carriers: [] };
+            }
+            if (!Array.isArray(state.forestrySettings[scopeId][key])) {
+                state.forestrySettings[scopeId][key] = [];
+            }
+            return state.forestrySettings[scopeId][key];
+        }
+
         function renderListSettingItems() {
             const ul = document.getElementById('list-setting-items');
             ul.innerHTML = '';
-            const items = ensureForestryLists(getActiveForestryId())[activeListKey] || [];
-            items.forEach((item, idx) => {
+            const isAdmin = currentUser.role === 'admin';
+            const activeFid = getActiveForestryId();
+            const filterVal = isAdmin ? (document.getElementById('list-filter-select')?.value || 'ALL') : activeFid;
+
+            const rows = [];
+
+            if (!isAdmin || filterVal === 'ALL' || filterVal === 'GLOBAL') {
+                (state[activeListKey] || []).forEach((item, idx) => {
+                    rows.push({
+                        scopeId: 'GLOBAL',
+                        scopeLabel: 'Sve šumarije',
+                        badgeClass: 'bg-green-100 text-green-800',
+                        idx,
+                        value: item,
+                        editable: isAdmin
+                    });
+                });
+            }
+
+            const forestryIds = isAdmin
+                ? (filterVal === 'ALL'
+                    ? state.forestries.map(f => f.id)
+                    : (filterVal === 'GLOBAL' ? [] : [filterVal]))
+                : [activeFid];
+
+            forestryIds.forEach(fid => {
+                const localArr = state.forestrySettings?.[fid]?.[activeListKey] || [];
+                localArr.forEach((item, idx) => {
+                    rows.push({
+                        scopeId: fid,
+                        scopeLabel: getForestryName(fid),
+                        badgeClass: 'bg-amber-100 text-amber-800',
+                        idx,
+                        value: item,
+                        editable: true
+                    });
+                });
+            });
+
+            if (!rows.length) {
+                ul.innerHTML = '<li class="text-xs text-slate-400 text-center py-4">Nema unesenih stavki.</li>';
+                return;
+            }
+
+            rows.forEach(r => {
                 const li = document.createElement('li');
-                li.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2';
-                li.innerHTML = `<input type="text" value="${escapeHtml(item)}" onchange="editListItem(${idx}, this.value)" class="flex-1 bg-transparent text-sm font-medium outline-none focus:text-[#1b5e20]"><button type="button" onclick="deleteListItem(${idx})" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+                li.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+                const inputHtml = r.editable
+                    ? `<input type="text" value="${escapeHtml(r.value)}" onchange="editListItem('${escapeHtml(r.scopeId)}', ${r.idx}, this.value)" class="flex-1 min-w-0 bg-transparent text-sm font-medium outline-none focus:text-[#1b5e20]">`
+                    : `<span class="flex-1 min-w-0 text-sm font-medium text-slate-700 truncate">${escapeHtml(r.value)}</span>`;
+                const deleteBtnHtml = r.editable
+                    ? `<button type="button" onclick="deleteListItem('${escapeHtml(r.scopeId)}', ${r.idx})" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                    : `<span class="text-[11px] text-slate-400 px-1.5 shrink-0" title="Globalna stavka">🔒</span>`;
+                li.innerHTML = `
+                    ${inputHtml}
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${r.badgeClass}">${escapeHtml(r.scopeLabel)}</span>
+                    ${deleteBtnHtml}
+                `;
                 ul.appendChild(li);
             });
             lucide.createIcons();
@@ -2230,24 +2348,38 @@
             event.preventDefault();
             const val = document.getElementById('list-new-item').value.trim();
             if (!val) return;
-            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
-            list.push(val);
+            const isAdmin = currentUser.role === 'admin';
+            const scopeId = isAdmin
+                ? (document.getElementById('list-scope-select')?.value || 'GLOBAL')
+                : getActiveForestryId();
+
+            const targetArr = getListTargetArray(scopeId, activeListKey);
+            if (targetArr.some(x => String(x).toLowerCase() === val.toLowerCase())) {
+                showToast('Ta stavka već postoji.', 'info');
+                return;
+            }
+            targetArr.push(val);
             document.getElementById('list-new-item').value = '';
             renderListSettingItems();
-            await persistSettingsWithToast('Stavka je dodana za ovu šumariju.');
+            const msg = scopeId === 'GLOBAL'
+                ? 'Globalna stavka je dodana (vidljiva svim šumarijama).'
+                : `Stavka je dodana za ${getForestryName(scopeId)}.`;
+            await persistSettingsWithToast(msg);
         }
 
-        async function editListItem(idx, newVal) {
+        async function editListItem(scopeId, idx, newVal) {
             const trimmed = newVal.trim();
             if (!trimmed) return;
-            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
-            list[idx] = trimmed;
+            if (scopeId === 'GLOBAL' && currentUser.role !== 'admin') return;
+            const targetArr = getListTargetArray(scopeId, activeListKey);
+            targetArr[idx] = trimmed;
             await persistSettingsWithToast('Stavka je ažurirana.');
         }
 
-        async function deleteListItem(idx) {
-            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
-            list.splice(idx, 1);
+        async function deleteListItem(scopeId, idx) {
+            if (scopeId === 'GLOBAL' && currentUser.role !== 'admin') return;
+            const targetArr = getListTargetArray(scopeId, activeListKey);
+            targetArr.splice(idx, 1);
             renderListSettingItems();
             await persistSettingsWithToast('Stavka je obrisana.');
         }
@@ -2451,3 +2583,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
