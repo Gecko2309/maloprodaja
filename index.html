@@ -1553,31 +1553,7 @@
         // ==========================================
         // NOVI KUPAC
         // ==========================================
-        function getCombinedListsForAdmin(key) {
-            migrateForestrySettings(state);
-            const result = [];
-            const seen = new Set();
-
-            (state.forestries || []).forEach(f => {
-                const list = state.forestrySettings?.[f.id]?.[key] || [];
-                list.forEach(item => {
-                    const val = String(item || '').trim();
-                    if (!val) return;
-                    const dedupKey = `${f.id}::${val.toLowerCase()}`;
-                    if (!seen.has(dedupKey)) {
-                        seen.add(dedupKey);
-                        result.push({
-                            value: val,
-                            label: `${val} (${f.code || f.name})`,
-                            forestryId: f.id,
-                            forestryName: f.name
-                        });
-                    }
-                });
-            });
-
-            return result;
-        }
+        
 
 function openListSettingModal(key, title) {
             if (!isAdminOrManager()) return;
