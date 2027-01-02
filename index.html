@@ -4,19 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evidencija kupaca i uplata - Šumarija Đurđenovac</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b5e20'/%3E%3Cpath d='M16 6L8 20h5l-3 6h12l-3-6h5L16 6z' fill='%23fff'/%3E%3C/svg%3E">
-
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
+    
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
+    
     <!-- SheetJS (XLSX) for Excel export -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 
@@ -24,16 +23,54 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #dfe6d3; color: #1a2415; }
-        .fade-in { animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-        .ivan-watermark { position: fixed; bottom: 12px; right: 16px; font-family: 'Lucida Calligraphy', 'Lucida Handwriting', cursive; font-size: 16px; color: #2f4a21; opacity: 0.9; z-index: 60; pointer-events: none; user-select: none; }
-        @page { size: A4; margin: 12mm; }
-        @media print { .ivan-watermark, .no-print { display: none !important; } }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #dfe6d3; }
-        ::-webkit-scrollbar-thumb { background: #98a88b; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6f8261; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #dfe6d3;
+            color: #1a2415;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ivan-watermark {
+            position: fixed;
+            bottom: 12px;
+            right: 16px;
+            font-family: 'Lucida Calligraphy', 'Lucida Handwriting', cursive;
+            font-size: 16px;
+            color: #2f4a21;
+            opacity: 0.9;
+            z-index: 60;
+            pointer-events: none;
+            user-select: none;
+        }
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+        @media print {
+            .ivan-watermark,
+            .no-print {
+                display: none !important;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #dfe6d3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #98a88b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6f8261;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -49,7 +86,7 @@
                 <p id="login-forestry-subtitle" class="text-green-100 text-sm font-medium mt-0.5">Šumarija Đurđenovac</p>
                 <p class="text-green-200/80 text-xs mt-1">Evidencija kupaca i uplata</p>
             </div>
-
+            
             <form id="login-form" onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
                 <div>
                     <label for="login-forestry" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Šumarija</label>
@@ -109,10 +146,16 @@
                     </div>
                 </button>
                 <div class="flex items-center gap-2">
-                    <span id="sync-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Provjera...</span>
-                    <button type="button" id="btn-sync-now" onclick="syncNow()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-800 border border-slate-200 hover:bg-slate-50">Sinkroniziraj</button>
+                    <span id="sync-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                        Provjera...
+                    </span>
+                    <button type="button" id="btn-sync-now" onclick="syncNow()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-800 border border-slate-200 hover:bg-slate-50">
+                        Sinkroniziraj
+                    </button>
                     <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importBackupJSON(event)">
-                    <button type="button" id="btn-header-json-import" onclick="document.getElementById('json-import-input').click()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-800 border border-slate-200 hover:bg-slate-50">Uvezi JSON</button>
+                    <button type="button" id="btn-header-json-import" onclick="document.getElementById('json-import-input').click()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-800 border border-slate-200 hover:bg-slate-50">
+                        Uvezi JSON
+                    </button>
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
@@ -148,37 +191,84 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <button id="card-new-customer" onclick="openNewCustomerView()" class="group bg-[#2f4a21] hover:bg-[#233818] border border-[#3d5c2b] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="user-plus" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Novi kupac</h3><p class="text-sm text-green-100/90 mt-1">Unos novog kupca i uplate ogrjevnog drveta.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="user-plus" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Novi kupac</h3>
+                            <p class="text-sm text-green-100/90 mt-1">Unos novog kupca i uplate ogrjevnog drveta.</p>
+                        </div>
                     </button>
+
                     <button id="card-payments" onclick="showView('payments')" class="group bg-[#3b5928] hover:bg-[#2c441e] border border-[#4a6d33] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="clipboard-list" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Pregled uplata</h3><p class="text-sm text-green-100/90 mt-1">Pretraga, filtriranje, pregled detalja i ispis obrazaca.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Pregled uplata</h3>
+                            <p class="text-sm text-green-100/90 mt-1">Pretraga, filtriranje, pregled detalja i ispis obrazaca.</p>
+                        </div>
                     </button>
+
                     <button id="card-report" onclick="openReportModal()" class="group bg-[#24594a] hover:bg-[#194035] border border-[#307360] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="bar-chart-3" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Izvještaj</h3><p class="text-sm text-emerald-100/90 mt-1">Zbroj vrsta i kubika (m³) po radilištu i statusu za šumariju.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Izvještaj</h3>
+                            <p class="text-sm text-emerald-100/90 mt-1">Zbroj vrsta i kubika (m³) po radilištu i statusu za šumariju.</p>
+                        </div>
                     </button>
+
                     <button id="card-export" onclick="exportToExcel()" class="group bg-[#2b5239] hover:bg-[#1f3d2a] border border-[#39684a] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="file-spreadsheet" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Izvoz u Excel</h3><p class="text-sm text-emerald-100/90 mt-1">Preuzimanje kompletne tablice (.xlsx) s očuvanim nulama.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="file-spreadsheet" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Izvoz u Excel</h3>
+                            <p class="text-sm text-emerald-100/90 mt-1">Preuzimanje kompletne tablice (.xlsx) s očuvanim nulama.</p>
+                        </div>
                     </button>
+
                     <button id="card-settings" onclick="showView('settings')" class="group bg-[#3e4c36] hover:bg-[#2f3a29] border border-[#4e5f44] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="settings" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Postavke</h3><p class="text-sm text-slate-200 mt-1">Šumarije, upravitelji, korisnici, vrste drveta, stovarišta i memorandum.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="settings" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Postavke</h3>
+                            <p class="text-sm text-slate-200 mt-1">Šumarije, upravitelji, korisnici, vrste drveta, stovarišta i memorandum.</p>
+                        </div>
                     </button>
+
                     <button id="card-backup-json" onclick="exportBackupJSON()" class="group bg-[#5c4d26] hover:bg-[#473b1c] border border-[#736131] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="download-cloud" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Spremi sigurnosnu kopiju (.json)</h3><p class="text-sm text-amber-100/90 mt-1">Preuzimanje cijele baze podataka za prijenos na drugi uređaj.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="download-cloud" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Spremi sigurnosnu kopiju (.json)</h3>
+                            <p class="text-sm text-amber-100/90 mt-1">Preuzimanje cijele baze podataka za prijenos na drugi uređaj.</p>
+                        </div>
                     </button>
+
                     <button id="card-sync-json" onclick="document.getElementById('sync-json-input').click()" class="group bg-[#274b59] hover:bg-[#1d3944] border border-[#346172] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="upload-cloud" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Učitaj podatke / Sinkroniziraj (.json)</h3><p class="text-sm text-sky-100/90 mt-1">Učitavanje svih kupaca i postavki iz sigurnosne kopije.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Učitaj podatke / Sinkroniziraj (.json)</h3>
+                            <p class="text-sm text-sky-100/90 mt-1">Učitavanje svih kupaca i postavki iz sigurnosne kopije.</p>
+                        </div>
                     </button>
                     <input type="file" id="sync-json-input" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+
                     <button id="card-logout" onclick="handleLogout()" class="group bg-[#6e2d2d] hover:bg-[#572222] border border-[#873838] rounded-2xl p-6 text-left shadow-md hover:shadow-lg transition flex items-start gap-4 text-white">
-                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition"><i data-lucide="log-out" class="w-7 h-7"></i></div>
-                        <div><h3 class="text-lg font-bold text-white">Odjava</h3><p class="text-sm text-red-100/90 mt-1">Povratak na zaslon za prijavu u aplikaciju.</p></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                            <i data-lucide="log-out" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Odjava</h3>
+                            <p class="text-sm text-red-100/90 mt-1">Povratak na zaslon za prijavu u aplikaciju.</p>
+                        </div>
                     </button>
                 </div>
             </section>
@@ -191,7 +281,8 @@
                         <p id="new-customer-subtitle" class="text-sm text-slate-500">Popunite podatke za unos novog kupca i uplate.</p>
                     </div>
                     <button onclick="showView('dashboard')" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
-                        <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Natrag</span>
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Natrag</span>
                     </button>
                 </div>
 
@@ -201,31 +292,74 @@
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Šumarija *</label>
                             <select id="new-forestry" onchange="onNewCustomerForestryChange()" class="w-full bg-green-50/50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none"></select>
                         </div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Redni broj *</label><input type="number" id="new-rbr" required min="1" class="w-full bg-green-50/50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#1b5e20] outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Broj računa (nije obavezno)</label><input type="text" id="new-racun" placeholder="npr. 00123-2026" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Datum *</label><input type="date" id="new-datum" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ime i prezime *</label><input type="text" id="new-ime" required placeholder="Prezime i ime" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Br. osobne</label><input type="text" id="new-osobna" placeholder="npr. 012345678" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">OIB</label><input type="text" id="new-oib" placeholder="11 znamenki" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Adresa</label><input type="text" id="new-adresa" placeholder="Ulica i kućni broj" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mjesto</label><input type="text" id="new-mjesto" placeholder="npr. Našice" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Telefon</label><input type="text" id="new-telefon" placeholder="npr. 099 123 4567" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Vrsta drveta *</label><select id="new-vrsta" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></select></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Količina (m³) *</label><input type="number" id="new-kolicina" required step="0.01" min="0" placeholder="10.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Stovarište *</label><select id="new-stovariste" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></select></div>
-                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Prijevoznik *</label><select id="new-prijevoznik" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></select></div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Redni broj *</label>
+                            <input type="number" id="new-rbr" required min="1" class="w-full bg-green-50/50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#1b5e20] focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Broj računa (nije obavezno)</label>
+                            <input type="text" id="new-racun" placeholder="npr. 00123-2026" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Datum *</label>
+                            <input type="date" id="new-datum" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-1">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ime i prezime *</label>
+                            <input type="text" id="new-ime" required placeholder="Prezime i ime" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Br. osobne</label>
+                            <input type="text" id="new-osobna" placeholder="npr. 012345678" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">OIB</label>
+                            <input type="text" id="new-oib" placeholder="11 znamenki" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Adresa</label>
+                            <input type="text" id="new-adresa" placeholder="Ulica i kućni broj" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Mjesto</label>
+                            <input type="text" id="new-mjesto" placeholder="npr. Našice" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Telefon</label>
+                            <input type="text" id="new-telefon" placeholder="npr. 099 123 4567" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Vrsta drveta *</label>
+                            <select id="new-vrsta" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Količina (m³) *</label>
+                            <input type="number" id="new-kolicina" required step="0.01" min="0" placeholder="10.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Stovarište *</label>
+                            <select id="new-stovariste" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Prijevoznik *</label>
+                            <select id="new-prijevoznik" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none"></select>
+                        </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Status *</label>
-                            <select id="new-status" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none">
+                            <select id="new-status" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
                                 <option value="Upisan">Upisan</option>
                                 <option value="Uplaćeno">Uplaćeno</option>
                                 <option value="Otpremljeno">Otpremljeno</option>
                             </select>
                         </div>
                     </div>
+
                     <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-3">
                         <button type="button" onclick="showView('dashboard')" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">Odustani</button>
-                        <button type="submit" class="px-6 py-3 rounded-xl bg-[#1b5e20] hover:bg-[#144318] text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"><i data-lucide="save" class="w-4 h-4"></i><span>Spremi kupca</span></button>
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-[#1b5e20] hover:bg-[#144318] text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Spremi kupca</span>
+                        </button>
                     </div>
                 </form>
             </section>
@@ -233,18 +367,27 @@
             <!-- PREGLED UPLATA -->
             <section id="view-payments" class="hidden fade-in space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div><h2 class="text-2xl font-extrabold text-slate-900">Pregled uplata</h2><p class="text-sm text-slate-500">Kliknite na ime kupca za pregled detalja i radnje.</p></div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Pregled uplata</h2>
+                        <p class="text-sm text-slate-500">Kliknite na ime kupca za pregled detalja i radnje.</p>
+                    </div>
                     <div class="flex items-center gap-2">
                         <select id="payments-forestry-filter" onchange="renderPaymentsTable()" class="hidden bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 shadow-sm"></select>
-                        <button onclick="showView('dashboard')" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Natrag</span></button>
+                        <button onclick="showView('dashboard')" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>Natrag</span>
+                        </button>
                     </div>
                 </div>
 
                 <div class="space-y-3">
                     <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-5 h-5"></i></div>
-                        <input type="text" id="search-input" oninput="renderPaymentsTable()" placeholder="Pretraži po imenu, broju računa, stovarištu ili vrsti..." class="w-full bg-white border border-slate-200 rounded-2xl pl-11 pr-4 py-3.5 text-sm shadow-sm focus:ring-2 focus:ring-[#2e7d32] outline-none">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="search" class="w-5 h-5"></i>
+                        </div>
+                        <input type="text" id="search-input" oninput="renderPaymentsTable()" placeholder="Pretraži po imenu, broju računa, stovarištu ili vrsti..." class="w-full bg-white border border-slate-200 rounded-2xl pl-11 pr-4 py-3.5 text-sm shadow-sm focus:ring-2 focus:ring-[#2e7d32] focus:border-[#2e7d32] outline-none">
                     </div>
+
                     <div id="status-filter-bar" class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Status:</span>
                         <button type="button" data-status-filter="Sve" onclick="setStatusFilter('Sve')" class="status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition bg-[#1b5e20] text-white shadow-sm">Sve</button>
@@ -259,8 +402,18 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                                    <th class="py-3.5 px-4"><button type="button" onclick="toggleSort('racun')" class="inline-flex items-center gap-1.5 font-bold text-slate-600 hover:text-[#1b5e20] uppercase tracking-wider"><span>Br. računa</span><span id="sort-icon-racun" class="text-[11px]">▲</span></button></th>
-                                    <th class="py-3.5 px-4"><button type="button" onclick="toggleSort('ime')" class="inline-flex items-center gap-1.5 font-bold text-slate-600 hover:text-[#1b5e20] uppercase tracking-wider"><span>Ime i prezime</span><span id="sort-icon-ime" class="text-[11px]"></span></button></th>
+                                    <th class="py-3.5 px-4">
+                                        <button type="button" onclick="toggleSort('racun')" class="inline-flex items-center gap-1.5 font-bold text-slate-600 hover:text-[#1b5e20] uppercase tracking-wider">
+                                            <span>Br. računa</span>
+                                            <span id="sort-icon-racun" class="text-[11px]">▲</span>
+                                        </button>
+                                    </th>
+                                    <th class="py-3.5 px-4">
+                                        <button type="button" onclick="toggleSort('ime')" class="inline-flex items-center gap-1.5 font-bold text-slate-600 hover:text-[#1b5e20] uppercase tracking-wider">
+                                            <span>Ime i prezime</span>
+                                            <span id="sort-icon-ime" class="text-[11px]"></span>
+                                        </button>
+                                    </th>
                                     <th class="py-3.5 px-4">Stovarište</th>
                                     <th class="py-3.5 px-4 text-right hidden sm:table-cell">Količina (m³)</th>
                                     <th class="py-3.5 px-4 text-center hidden md:table-cell">Status</th>
@@ -279,8 +432,14 @@
             <!-- POSTAVKE -->
             <section id="view-settings" class="hidden fade-in space-y-5">
                 <div class="flex items-center justify-between gap-3">
-                    <div><h2 class="text-2xl font-extrabold text-slate-900">Postavke</h2><p class="text-sm text-slate-500">Upravljanje šumarijama, upraviteljima, šifrarnicima, korisnicima i memorandumom.</p></div>
-                    <button onclick="showView('dashboard')" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Natrag</span></button>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Postavke</h2>
+                        <p class="text-sm text-slate-500">Upravljanje šumarijama, upraviteljima, šifrarnicima, korisnicima i memorandumom.</p>
+                    </div>
+                    <button onclick="showView('dashboard')" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Natrag</span>
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -290,15 +449,15 @@
                     </button>
                     <button id="btn-set-wood" onclick="openListSettingModal('woodTypes', 'Vrste drveta')" class="bg-white hover:bg-green-50/70 border border-slate-200 hover:border-[#2e7d32] rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-green-100 text-[#1b5e20] flex items-center justify-center shrink-0"><i data-lucide="tree-pine" class="w-6 h-6"></i></div>
-                        <div><h3 class="font-bold text-slate-900">Vrsta drveta</h3><p class="text-xs text-slate-500 mt-0.5">Admin: sve šumarije | Upravitelj: svoja</p></div>
+                        <div><h3 class="font-bold text-slate-900">Vrsta drveta</h3><p class="text-xs text-slate-500 mt-0.5">Po ulogiranoj šumariji</p></div>
                     </button>
                     <button id="btn-set-depots" onclick="openListSettingModal('depots', 'Stovarišta')" class="bg-white hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-500 rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-6 h-6"></i></div>
-                        <div><h3 class="font-bold text-slate-900">Stovarište</h3><p class="text-xs text-slate-500 mt-0.5">Admin: sve šumarije | Upravitelj: svoja</p></div>
+                        <div><h3 class="font-bold text-slate-900">Stovarište</h3><p class="text-xs text-slate-500 mt-0.5">Po ulogiranoj šumariji</p></div>
                     </button>
                     <button id="btn-set-carriers" onclick="openListSettingModal('carriers', 'Prijevoznici')" class="bg-white hover:bg-teal-50/70 border border-slate-200 hover:border-teal-500 rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-6 h-6"></i></div>
-                        <div><h3 class="font-bold text-slate-900">Prijevoznik</h3><p class="text-xs text-slate-500 mt-0.5">Admin: sve šumarije | Upravitelj: svoja</p></div>
+                        <div><h3 class="font-bold text-slate-900">Prijevoznik</h3><p class="text-xs text-slate-500 mt-0.5">Po ulogiranoj šumariji</p></div>
                     </button>
                     <button id="btn-set-users" onclick="openUsersModal()" class="bg-white hover:bg-sky-50/70 border border-slate-200 hover:border-sky-500 rounded-2xl p-5 text-left shadow-sm transition flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-6 h-6"></i></div>
@@ -317,22 +476,31 @@
         </main>
     </div>
 
-    <!-- MODAL: IZVJEŠTAJ -->
+    <!-- MODAL: IZVJEŠTAJ PO RADILIŠTU I STATUSIMA -->
     <div id="modal-report" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-[#1b5e20] text-white px-6 py-4 flex items-center justify-between gap-3">
-                <div><h3 class="text-lg font-extrabold">Izvještaj</h3><p id="report-forestry-subtitle" class="text-xs text-green-100 mt-0.5"></p></div>
+                <div>
+                    <h3 class="text-lg font-extrabold">Izvještaj</h3>
+                    <p id="report-forestry-subtitle" class="text-xs text-green-100 mt-0.5"></p>
+                </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="printReport()" class="bg-white text-[#1b5e20] hover:bg-green-50 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i data-lucide="printer" class="w-4 h-4"></i><span>Ispiši izvještaj</span></button>
+                    <button type="button" onclick="printReport()" class="bg-white text-[#1b5e20] hover:bg-green-50 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Ispiši izvještaj</span>
+                    </button>
                     <button onclick="closeModal('modal-report')" class="p-1.5 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Radilište (stovarište)</label><select id="report-depot" onchange="renderReportTable()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none"></select></div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Radilište (stovarište)</label>
+                        <select id="report-depot" onchange="renderReportTable()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#2e7d32]"></select>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Status</label>
-                        <select id="report-status" onchange="renderReportTable()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none">
+                        <select id="report-status" onchange="renderReportTable()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none focus:ring-2 focus:ring-[#2e7d32]">
                             <option value="Ukupno">Ukupno (svi statusi)</option>
                             <option value="Upisan">Upisan</option>
                             <option value="Uplaćeno">Uplaćeno</option>
@@ -340,6 +508,7 @@
                         </select>
                     </div>
                 </div>
+
                 <div class="rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-sm">
@@ -361,7 +530,7 @@
         </div>
     </div>
 
-    <!-- MODAL: ŠUMARIJE I UPRAVITELJI -->
+    <!-- MODAL: ŠUMARIJE I UPRAVITELJI (ADMIN) -->
     <div id="modal-forestries-admin" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-[#1b5e20] text-white px-6 py-4 flex items-center justify-between">
@@ -372,22 +541,31 @@
                 <form onsubmit="addForestry(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
                     <div class="text-xs font-bold text-slate-600 uppercase">Dodaj novu šumariju</div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="new-forestry-name" required placeholder="Naziv šumarije (npr. Šumarija Našice)" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none">
-                        <input type="text" id="new-forestry-code" placeholder="Oznaka (npr. NA)" class="w-full sm:w-28 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none">
+                        <input type="text" id="new-forestry-name" required placeholder="Naziv šumarije (npr. Šumarija Našice)" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]">
+                        <input type="text" id="new-forestry-code" placeholder="Oznaka (npr. NA)" class="w-full sm:w-28 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]">
                         <button type="submit" class="bg-[#1b5e20] hover:bg-[#144318] text-white font-bold px-4 py-2 rounded-xl text-sm transition">Dodaj</button>
                     </div>
                 </form>
-                <div class="space-y-2"><div class="text-xs font-bold text-slate-600 uppercase">Šumarije (uređivanje i brisanje)</div><div id="forestries-edit-list" class="space-y-2"></div></div>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-slate-600 uppercase">Šumarije (uređivanje i brisanje)</div>
+                    <div id="forestries-edit-list" class="space-y-2"></div>
+                </div>
+
                 <form onsubmit="addManager(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
                     <div class="text-xs font-bold text-slate-600 uppercase">Dodaj novog upravitelja</div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <input type="text" id="new-mgr-name" required placeholder="Korisničko ime" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none">
-                        <input type="text" id="new-mgr-pass" required placeholder="Lozinka" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none">
-                        <select id="new-mgr-forestry" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none"></select>
+                        <input type="text" id="new-mgr-name" required placeholder="Korisničko ime" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]">
+                        <input type="text" id="new-mgr-pass" required placeholder="Lozinka" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]">
+                        <select id="new-mgr-forestry" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]"></select>
                     </div>
                     <button type="submit" class="w-full bg-[#2f4a21] hover:bg-[#233818] text-white font-bold py-2.5 rounded-xl text-sm transition">Dodaj upravitelja</button>
                 </form>
-                <div class="space-y-2"><div class="text-xs font-bold text-slate-600 uppercase">Upravitelji (uređivanje i brisanje)</div><div id="managers-edit-list" class="space-y-2"></div></div>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-slate-600 uppercase">Upravitelji (uređivanje i brisanje)</div>
+                    <div id="managers-edit-list" class="space-y-2"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -396,7 +574,10 @@
     <div id="modal-customer" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-[#1b5e20] text-white px-6 py-4 flex items-center justify-between gap-3">
-                <div><h3 id="modal-cust-title" class="text-lg font-extrabold">Detalji kupca</h3><p id="modal-cust-subtitle" class="text-xs text-green-100 mt-0.5"></p></div>
+                <div>
+                    <h3 id="modal-cust-title" class="text-lg font-extrabold">Detalji kupca</h3>
+                    <p id="modal-cust-subtitle" class="text-xs text-green-100 mt-0.5"></p>
+                </div>
                 <button onclick="closeModal('modal-customer')" class="p-2 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="edit-customer-form" onsubmit="saveEditedCustomer(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
@@ -437,21 +618,15 @@
 
     <!-- MODAL: ŠIFRARNICI -->
     <div id="modal-list-setting" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden fade-in">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden fade-in">
             <div class="bg-[#1b5e20] text-white px-6 py-4 flex items-center justify-between">
                 <h3 id="list-setting-title" class="text-lg font-extrabold">Postavke</h3>
                 <button onclick="closeModal('modal-list-setting')" class="p-1.5 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto">
-                <form onsubmit="addListItem(event)" class="space-y-2">
-                    <div id="list-admin-forestry-wrap" class="hidden">
-                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Šumarija za novi unos</label>
-                        <select id="list-target-forestry" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold outline-none"></select>
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="list-new-item" required placeholder="Unesite novi naziv..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] outline-none">
-                        <button type="submit" class="bg-[#1b5e20] hover:bg-[#144318] text-white font-bold px-4 rounded-xl text-sm transition flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Dodaj</button>
-                    </div>
+                <form onsubmit="addListItem(event)" class="flex gap-2">
+                    <input type="text" id="list-new-item" required placeholder="Unesite novi naziv..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#2e7d32] outline-none">
+                    <button type="submit" class="bg-[#1b5e20] hover:bg-[#144318] text-white font-bold px-4 rounded-xl text-sm transition flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Dodaj</button>
                 </form>
                 <ul id="list-setting-items" class="space-y-2"></ul>
             </div>
@@ -468,9 +643,9 @@
             <div class="p-5 space-y-4 overflow-y-auto">
                 <form onsubmit="addNewUser(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                     <div class="text-xs font-bold text-slate-600 uppercase">Dodaj novog korisnika</div>
-                    <input type="text" id="new-user-name" required placeholder="Korisničko ime" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none">
-                    <input type="text" id="new-user-pass" required placeholder="Lozinka" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none">
-                    <select id="new-user-forestry" class="hidden w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none"></select>
+                    <input type="text" id="new-user-name" required placeholder="Korisničko ime" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]">
+                    <input type="text" id="new-user-pass" required placeholder="Lozinka" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]">
+                    <select id="new-user-forestry" class="hidden w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]"></select>
                     <button type="submit" class="w-full bg-[#1b5e20] hover:bg-[#144318] text-white font-bold py-2.5 rounded-xl text-sm transition">Dodaj korisnika</button>
                 </form>
                 <div id="users-list" class="space-y-2.5"></div>
@@ -486,8 +661,8 @@
                 <button onclick="closeModal('modal-admin')" class="p-1.5 hover:bg-white/15 rounded-xl transition"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="saveAdminCredentials(event)" class="p-5 space-y-4">
-                <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Korisničko ime</label><input type="text" id="admin-edit-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
-                <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nova lozinka</label><input type="text" id="admin-edit-pass" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none"></div>
+                <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Korisničko ime</label><input type="text" id="admin-edit-name" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]"></div>
+                <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nova lozinka</label><input type="text" id="admin-edit-pass" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2e7d32]"></div>
                 <button type="submit" class="w-full bg-[#1b5e20] hover:bg-[#144318] text-white font-bold py-3 rounded-xl text-sm transition">Spremi promjene</button>
             </form>
         </div>
@@ -533,8 +708,8 @@
         const STORAGE_KEY = 'sumarija_djurdjenovac_evidencija_v2';
         const OUTBOX_KEY = 'maloprodaja_outbox_v1';
         const SETTINGS_ROW_ID = 'evidencija_v2';
-        const SUPABASE_URL = 'https://gdilboaokuebbboiicjr.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_bz4mYe7e_D9ZNuMNhxrknQ_9rYKnpc3';
+        const SUPABASE_URL = 'https://gqxefjdsniqssxryioga.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_5pGxcrXN6G8Gx6ZHsi10Ow_MbG3lSVt';
         const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
         const DEFAULT_STATE = {
@@ -549,14 +724,7 @@
             customers: []
         };
 
-        const LIST_KEY_TO_VRSTA = {
-            woodTypes: 'drvo',
-            depots: 'stovariste',
-            carriers: 'prijevoznik'
-        };
-
         let state = migrateForestrySettings(loadLocalState());
-        let sifrarniciRows = []; // redci iz public.sifrarnici { id, vrsta, naziv, forestry_id }
         let currentUser = null;
         let activeCustomerId = null;
         let currentStatusFilter = 'Sve';
@@ -575,22 +743,12 @@
             return 'Upisan';
         }
 
-        function getForestryMeta(id) {
-            const found = (state.forestries || []).find(f => f.id === id);
-            if (found) return found;
-            return { id: id || 'sum_djurdjenovac', name: id || 'Šumarija Đurđenovac', code: '' };
-        }
-
         function getForestryName(id) {
-            return getForestryMeta(id).name;
+            return (state.forestries || []).find(f => f.id === id)?.name || 'Šumarija Đurđenovac';
         }
 
         function isAdminOrManager() {
             return currentUser && (currentUser.role === 'admin' || currentUser.role === 'manager');
-        }
-
-        function getActiveForestryId(explicitId = null) {
-            return explicitId || currentUser?.forestryId || state.forestries?.[0]?.id || 'sum_djurdjenovac';
         }
 
         function migrateForestrySettings(targetState) {
@@ -608,6 +766,10 @@
             return targetState;
         }
 
+        function getActiveForestryId(explicitId = null) {
+            return explicitId || currentUser?.forestryId || state.forestries?.[0]?.id || 'sum_djurdjenovac';
+        }
+
         function ensureForestryLists(forestryId) {
             const fid = getActiveForestryId(forestryId);
             migrateForestrySettings(state);
@@ -623,57 +785,6 @@
             return state.forestrySettings[fid];
         }
 
-        function getSifrarniciEntries(listKey, forestryId = null) {
-            const vrsta = LIST_KEY_TO_VRSTA[listKey];
-            const isAdmin = currentUser?.role === 'admin';
-            const fid = getActiveForestryId(forestryId);
-
-            const dbMatches = (sifrarniciRows || []).filter(r => {
-                if (r.vrsta !== vrsta) return false;
-                if (isAdmin) return true;
-                return (r.forestry_id || 'sum_djurdjenovac') === fid;
-            });
-
-            if (dbMatches.length) {
-                return dbMatches.map(r => {
-                    const rowFid = r.forestry_id || 'sum_djurdjenovac';
-                    const meta = getForestryMeta(rowFid);
-                    return {
-                        id: r.id,
-                        value: r.naziv,
-                        forestryId: rowFid,
-                        label: isAdmin ? `${r.naziv} (${meta.code || meta.name})` : r.naziv
-                    };
-                });
-            }
-
-            // Fallback na lokalne postavke ako u bazi još nema redaka za tu vrstu/šumariju
-            const localList = ensureForestryLists(fid)[listKey] || [];
-            const meta = getForestryMeta(fid);
-            return localList.map((naziv, idx) => ({
-                id: null,
-                value: naziv,
-                forestryId: fid,
-                label: isAdmin ? `${naziv} (${meta.code || meta.name})` : naziv,
-                localIdx: idx
-            }));
-        }
-
-        async function loadSifrarniciFromDb() {
-            if (!sbClient || !navigator.onLine) return;
-            try {
-                const { data, error } = await sbClient
-                    .from('sifrarnici')
-                    .select('id, vrsta, naziv, forestry_id')
-                    .order('naziv', { ascending: true });
-                if (!error && Array.isArray(data)) {
-                    sifrarniciRows = data;
-                }
-            } catch (err) {
-                console.warn('Greška pri čitanju sifrarnici:', err);
-            }
-        }
-
         function getForestryCustomers(explicitForestryId = null) {
             if (!currentUser) return [];
             const fid = explicitForestryId || currentUser.forestryId || 'sum_djurdjenovac';
@@ -681,9 +792,13 @@
         }
 
         function getVisibleCustomers() {
-            const base = currentUser?.role === 'admin' ? state.customers : getForestryCustomers();
+            const base = currentUser?.role === 'admin'
+                ? state.customers
+                : getForestryCustomers();
             if (!currentUser) return [];
-            if (currentUser.role === 'user') return base.filter(c => normalizeStatus(c.status) === 'Uplaćeno');
+            if (currentUser.role === 'user') {
+                return base.filter(c => normalizeStatus(c.status) === 'Uplaćeno');
+            }
             return base;
         }
 
@@ -695,11 +810,15 @@
                 const raw = localStorage.getItem(OUTBOX_KEY);
                 const arr = raw ? JSON.parse(raw) : [];
                 return Array.isArray(arr) ? arr : [];
-            } catch { return []; }
+            } catch {
+                return [];
+            }
         }
 
         function saveOutbox(queue) {
-            try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(queue)); } catch {}
+            try {
+                localStorage.setItem(OUTBOX_KEY, JSON.stringify(queue));
+            } catch {}
         }
 
         function enqueueOutbox(entry) {
@@ -721,9 +840,11 @@
             const remaining = [];
             for (const item of queue) {
                 try {
-                    if (item.type === 'settings') await saveSettingsToSupabase();
-                    else if (item.type === 'users') await syncUsersToSupabase();
-                    else if (item.type === 'customer') {
+                    if (item.type === 'settings') {
+                        await saveSettingsToSupabase();
+                    } else if (item.type === 'users') {
+                        await syncUsersToSupabase();
+                    } else if (item.type === 'customer') {
                         const cust = state.customers.find(c => String(c.id) === String(item.clientId));
                         if (cust) {
                             const saved = await upsertCustomerToSupabase(cust);
@@ -733,7 +854,9 @@
                     } else if (item.type === 'delete_customer') {
                         await deleteCustomerFromSupabase(item.customer);
                     }
-                } catch { remaining.push(item); }
+                } catch {
+                    remaining.push(item);
+                }
             }
             saveOutbox(remaining);
             if (remaining.length !== queue.length) saveLocalState();
@@ -759,8 +882,11 @@
         }
 
         function saveLocalState() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-            catch { showToast('Greška pri spremanju lokalne kopije (možda je slika prevelika).', 'error'); }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('Greška pri spremanju lokalne kopije (možda je slika prevelika).', 'error');
+            }
         }
 
         function buildSettingsPayload() {
@@ -780,7 +906,11 @@
             if (!sbClient) return;
             const { error } = await sbClient
                 .from('app_settings')
-                .upsert([{ id: SETTINGS_ROW_ID, data: buildSettingsPayload(), updated_at: new Date().toISOString() }], { onConflict: 'id' });
+                .upsert([{
+                    id: SETTINGS_ROW_ID,
+                    data: buildSettingsPayload(),
+                    updated_at: new Date().toISOString()
+                }], { onConflict: 'id' });
             if (error) throw error;
         }
 
@@ -802,7 +932,9 @@
                 datum: c.datum || null
             };
             if (c.forestryId) row.forestry_id = c.forestryId;
-            if (includeId && c.id != null && !String(c.id).startsWith('c_')) row.id = c.id;
+            if (includeId && c.id != null && !String(c.id).startsWith('c_')) {
+                row.id = c.id;
+            }
             return row;
         }
 
@@ -810,6 +942,7 @@
             if (!sbClient) return cust;
             const hasDbId = cust.id != null && !String(cust.id).startsWith('c_');
             const row = mapCustomerToDbRow(cust, hasDbId);
+
             const query = hasDbId
                 ? sbClient.from('customers').upsert([row], { onConflict: 'id' }).select().single()
                 : sbClient.from('customers').insert([row]).select().single();
@@ -832,17 +965,28 @@
             if (!sbClient) return;
             const list = state.forestries || [];
             if (!list.length) return;
-            const { data: existing, error: selErr } = await sbClient.from('forestries').select('id, name, code');
+
+            const { data: existing, error: selErr } = await sbClient
+                .from('forestries')
+                .select('id, name, code');
             if (selErr) throw selErr;
-            const byName = new Map((existing || []).map(f => [(f.name || '').trim().toLowerCase(), f]));
+
+            const byName = new Map(
+                (existing || []).map(f => [(f.name || '').trim().toLowerCase(), f])
+            );
+
             const rows = list.map(f => {
-                const match = byName.get((f.name || '').trim().toLowerCase());
+                const key = (f.name || '').trim().toLowerCase();
+                const match = byName.get(key);
                 const id = match ? match.id : f.id;
                 if (match) f.id = match.id;
                 return { id, name: f.name, code: f.code || match?.code || '' };
             });
+
             const uniqueRows = Array.from(new Map(rows.map(r => [r.id, r])).values());
-            const { error } = await sbClient.from('forestries').upsert(uniqueRows, { onConflict: 'id' });
+            const { error } = await sbClient
+                .from('forestries')
+                .upsert(uniqueRows, { onConflict: 'id' });
             if (error) throw error;
         }
 
@@ -870,17 +1014,23 @@
         async function loadStateFromSupabase() {
             const localFallback = loadLocalState();
             if (!sbClient || !navigator.onLine) return localFallback;
+
             try {
                 const [custRes, setRes, usersRes] = await Promise.all([
                     sbClient.from('customers').select('*').order('rbr', { ascending: true }),
                     sbClient.from('app_settings').select('*').eq('id', SETTINGS_ROW_ID).maybeSingle(),
                     sbClient.from('app_users').select('*').order('id', { ascending: true })
                 ]);
-                if (custRes.error || setRes.error) throw custRes.error || setRes.error;
+
+                if (custRes.error || setRes.error) {
+                    throw custRes.error || setRes.error;
+                }
+
                 const settingsData = setRes.data?.data || {};
                 const loadedCustomers = Array.isArray(custRes.data)
                     ? custRes.data.map(c => ({ ...c, forestryId: c.forestry_id || c.forestryId || 'sum_djurdjenovac' }))
                     : localFallback.customers;
+
                 const loadedUsers = (!usersRes.error && Array.isArray(usersRes.data) && usersRes.data.length)
                     ? usersRes.data.map(u => ({
                         id: String(u.id),
@@ -890,10 +1040,13 @@
                         forestryId: u.forestry_id || u.forestryId || 'sum_djurdjenovac'
                     }))
                     : localFallback.users;
+
                 const outbox = loadOutbox();
+                const mergedCustomers = outbox.length ? localFallback.customers : loadedCustomers;
+
                 return migrateForestrySettings({
                     ...localFallback,
-                    customers: outbox.length ? localFallback.customers : loadedCustomers,
+                    customers: mergedCustomers,
                     forestries: (Array.isArray(settingsData.forestries) && settingsData.forestries.length) ? settingsData.forestries : localFallback.forestries,
                     woodTypes: settingsData.woodTypes ?? localFallback.woodTypes,
                     depots: settingsData.depots ?? localFallback.depots,
@@ -915,15 +1068,25 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
-            const colors = { success: 'bg-[#1b5e20] text-white', error: 'bg-red-600 text-white', info: 'bg-slate-800 text-white' };
+            const colors = {
+                success: 'bg-[#1b5e20] text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
             el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 pointer-events-auto fade-in`;
             el.innerHTML = `<span>${escapeHtml(message)}</span>`;
             container.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3000);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
         }
 
         function escapeHtml(str) {
-            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            return String(str ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function formatDateHR(isoDate) {
@@ -935,7 +1098,8 @@
 
         function formatDecimalHR(val) {
             const num = parseFloat(val);
-            return isNaN(num) ? '0,00' : num.toFixed(2).replace('.', ',');
+            if (isNaN(num)) return '0,00';
+            return num.toFixed(2).replace('.', ',');
         }
 
         function getNextRbr() {
@@ -945,7 +1109,10 @@
 
         function getTodayISO() {
             const now = new Date();
-            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
         function closeModal(id) {
@@ -953,7 +1120,7 @@
         }
 
         // ==========================================
-        // PRIJAVA I ODJAVA
+        // PRIJAVA I ODJAVA (ADMIN SKRIVEN S POPISA, DOSTUPAN RUČNO)
         // ==========================================
         function populateLoginDropdown() {
             const fSel = document.getElementById('login-forestry');
@@ -967,6 +1134,7 @@
                 });
                 onLoginForestryChange();
             }
+
             const dl = document.getElementById('login-users-datalist');
             if (dl) {
                 dl.innerHTML = '';
@@ -993,7 +1161,11 @@
             const errText = document.getElementById('login-error-text');
 
             const adminUser = String(state.admin?.username || 'Administrator');
-            if ((username === adminUser || username.toLowerCase() === 'admin') && password === state.admin.password) {
+            const isAdminMatch =
+                (username === adminUser || username.toLowerCase() === 'admin') &&
+                password === state.admin.password;
+
+            if (isAdminMatch) {
                 currentUser = { username: adminUser, role: 'admin', forestryId: selectedForestry };
                 errEl.classList.add('hidden');
                 enterApp();
@@ -1022,7 +1194,7 @@
             errEl.classList.remove('hidden');
         }
 
-        async function enterApp() {
+        function enterApp() {
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('app-container').classList.remove('hidden');
             document.getElementById('header-username').textContent = currentUser.username;
@@ -1031,7 +1203,6 @@
                 : getForestryName(currentUser.forestryId);
             document.getElementById('login-password').value = '';
             currentStatusFilter = currentUser.role === 'user' ? 'Uplaćeno' : 'Sve';
-            await loadSifrarniciFromDb();
             updateDashboardUI();
             showView('dashboard');
             lucide.createIcons();
@@ -1049,11 +1220,19 @@
         // NAVIGACIJA I DASHBOARD
         // ==========================================
         function showView(viewName) {
-            ['dashboard', 'new-customer', 'payments', 'settings'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+            ['dashboard', 'new-customer', 'payments', 'settings'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
             document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
             const homeBtn = document.getElementById('header-home-btn');
-            if (viewName === 'dashboard') { homeBtn.classList.add('hidden'); updateDashboardUI(); }
-            else homeBtn.classList.remove('hidden');
+            if (viewName === 'dashboard') {
+                homeBtn.classList.add('hidden');
+                updateDashboardUI();
+            } else {
+                homeBtn.classList.remove('hidden');
+            }
+
             if (viewName === 'payments') renderPaymentsTable();
             if (viewName === 'settings') updateSettingsCardsUI();
             lucide.createIcons();
@@ -1065,11 +1244,16 @@
             const canEditCustomers = isAdmin || isManager;
 
             document.getElementById('dashboard-welcome').textContent = currentUser ? currentUser.username : '';
-            if (isAdmin) document.getElementById('dashboard-subtitle').textContent = `Administrator (${getForestryName(currentUser.forestryId)}) — pune ovlasti za sve šumarije, šifrarnike, korisnike, ispis i izvoz.`;
-            else if (isManager) document.getElementById('dashboard-subtitle').textContent = `Upravitelj (${getForestryName(currentUser.forestryId)}) — vidite i uređujete svoju šumariju, šifrarnike i korisnike.`;
-            else document.getElementById('dashboard-subtitle').textContent = `Prikazuju se samo uplaćeni zapisi (${getForestryName(currentUser?.forestryId)}).`;
+            if (isAdmin) {
+                document.getElementById('dashboard-subtitle').textContent = `Administrator (${getForestryName(currentUser.forestryId)}) — pune ovlasti za šifrarnike, korisnike, ispis i izvoz.`;
+            } else if (isManager) {
+                document.getElementById('dashboard-subtitle').textContent = `Upravitelj (${getForestryName(currentUser.forestryId)}) — vidite i uređujete svoju šumariju, šifrarnike i korisnike.`;
+            } else {
+                document.getElementById('dashboard-subtitle').textContent = `Prikazuju se samo uplaćeni zapisi (${getForestryName(currentUser?.forestryId)}).`;
+            }
 
             document.getElementById('stat-total-customers').textContent = getVisibleCustomers().length;
+
             document.getElementById('card-new-customer').classList.toggle('hidden', !canEditCustomers);
             document.getElementById('card-report').classList.toggle('hidden', !canEditCustomers);
             document.getElementById('card-export').classList.toggle('hidden', !canEditCustomers);
@@ -1082,6 +1266,7 @@
         function updateSettingsCardsUI() {
             const isAdmin = currentUser && currentUser.role === 'admin';
             const canEditLists = isAdminOrManager();
+
             ['btn-set-forestries', 'btn-set-admin', 'btn-set-memo'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.toggle('hidden', !isAdmin);
@@ -1097,8 +1282,13 @@
             sel.innerHTML = '';
             items.forEach(item => {
                 const opt = document.createElement('option');
-                if (typeof item === 'object' && item !== null) { opt.value = item.value; opt.textContent = item.label; }
-                else { opt.value = item; opt.textContent = item; }
+                if (typeof item === 'object' && item !== null) {
+                    opt.value = item.value;
+                    opt.textContent = item.label;
+                } else {
+                    opt.value = item;
+                    opt.textContent = item;
+                }
                 if (opt.value === selectedValue) opt.selected = true;
                 sel.appendChild(opt);
             });
@@ -1112,19 +1302,26 @@
         }
 
         // ==========================================
-        // IZVJEŠTAJ
+        // IZVJEŠTAJ (OGRANIČEN NA ULOGIRANU ŠUMARIJU, SAMO m³ > 0 + ISPIS)
         // ==========================================
         function openReportModal() {
             if (!isAdminOrManager()) return;
             const fid = getActiveForestryId();
             document.getElementById('report-forestry-subtitle').textContent = `Šumarija: ${getForestryName(fid)}`;
+
             const forestryRows = getForestryCustomers(fid);
+            const lists = ensureForestryLists(fid);
             const depotsSet = new Set([
-                ...getSifrarniciEntries('depots', fid).map(e => e.value),
+                ...(lists.depots || []),
                 ...forestryRows.map(c => c.stovariste).filter(Boolean)
             ]);
-            populateSelect('report-depot', [{ value: 'Ukupno', label: 'Ukupno (sva radilišta)' }, ...Array.from(depotsSet).map(d => ({ value: d, label: d }))], 'Ukupno');
+            const depotOptions = [
+                { value: 'Ukupno', label: 'Ukupno (sva radilišta)' },
+                ...Array.from(depotsSet).map(d => ({ value: d, label: d }))
+            ];
+            populateSelect('report-depot', depotOptions, 'Ukupno');
             document.getElementById('report-status').value = 'Ukupno';
+
             renderReportTable();
             document.getElementById('modal-report').classList.remove('hidden');
             lucide.createIcons();
@@ -1134,78 +1331,166 @@
             const fid = getActiveForestryId();
             const depot = document.getElementById('report-depot')?.value || 'Ukupno';
             const statusMode = document.getElementById('report-status')?.value || 'Ukupno';
-            const rows = getForestryCustomers(fid).filter(c => depot === 'Ukupno' || (c.stovariste || '') === depot);
-            const woodSet = new Set([...getSifrarniciEntries('woodTypes', fid).map(e => e.value), ...rows.map(c => c.vrsta || 'Nepoznato')]);
+
+            const rows = getForestryCustomers(fid).filter(c => {
+                if (depot !== 'Ukupno' && (c.stovariste || '') !== depot) return false;
+                return true;
+            });
+
+            const lists = ensureForestryLists(fid);
+            const woodSet = new Set([
+                ...(lists.woodTypes || []),
+                ...rows.map(c => c.vrsta || 'Nepoznato')
+            ]);
+
             const map = new Map();
             woodSet.forEach(w => map.set(w, { upisan: 0, uplaceno: 0, otpremljeno: 0 }));
+
             rows.forEach(c => {
                 const w = c.vrsta || 'Nepoznato';
                 if (!map.has(w)) map.set(w, { upisan: 0, uplaceno: 0, otpremljeno: 0 });
-                const b = map.get(w);
+                const bucket = map.get(w);
                 const qty = parseFloat(c.kolicina) || 0;
                 const st = normalizeStatus(c.status);
-                if (st === 'Upisan') b.upisan += qty;
-                else if (st === 'Uplaćeno') b.uplaceno += qty;
-                else if (st === 'Otpremljeno') b.otpremljeno += qty;
+                if (st === 'Upisan') bucket.upisan += qty;
+                else if (st === 'Uplaćeno') bucket.uplaceno += qty;
+                else if (st === 'Otpremljeno') bucket.otpremljeno += qty;
             });
+
             const showAllCols = statusMode === 'Ukupno';
             const items = [];
             let sumUpisan = 0, sumUplaceno = 0, sumOtpremljeno = 0, sumTotal = 0;
+
             Array.from(map.entries()).forEach(([wood, b]) => {
-                const totalForStatus = statusMode === 'Ukupno' ? b.upisan + b.uplaceno + b.otpremljeno
-                    : statusMode === 'Upisan' ? b.upisan : statusMode === 'Uplaćeno' ? b.uplaceno : b.otpremljeno;
+                const totalForStatus = statusMode === 'Ukupno'
+                    ? b.upisan + b.uplaceno + b.otpremljeno
+                    : statusMode === 'Upisan' ? b.upisan
+                    : statusMode === 'Uplaćeno' ? b.uplaceno
+                    : b.otpremljeno;
+
                 if (totalForStatus <= 0) return;
-                sumUpisan += b.upisan; sumUplaceno += b.uplaceno; sumOtpremljeno += b.otpremljeno; sumTotal += totalForStatus;
+
+                sumUpisan += b.upisan;
+                sumUplaceno += b.uplaceno;
+                sumOtpremljeno += b.otpremljeno;
+                sumTotal += totalForStatus;
+
                 items.push({ wood, b, totalForStatus });
             });
+
             return { fid, depot, statusMode, showAllCols, items, sumUpisan, sumUplaceno, sumOtpremljeno, sumTotal };
         }
 
         function renderReportTable() {
             const { statusMode, showAllCols, items, sumUpisan, sumUplaceno, sumOtpremljeno, sumTotal } = computeReportData();
+
             document.querySelectorAll('.report-col-upisan').forEach(el => el.classList.toggle('hidden', !showAllCols && statusMode !== 'Upisan'));
             document.querySelectorAll('.report-col-uplaceno').forEach(el => el.classList.toggle('hidden', !showAllCols && statusMode !== 'Uplaćeno'));
             document.querySelectorAll('.report-col-otpremljeno').forEach(el => el.classList.toggle('hidden', !showAllCols && statusMode !== 'Otpremljeno'));
+
             const tbody = document.getElementById('report-tbody');
             const tfoot = document.getElementById('report-tfoot');
-            tbody.innerHTML = items.length ? items.map(({ wood, b, totalForStatus }) => `
+            tbody.innerHTML = '';
+
+            if (!items.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-400">Nema vrsta drveta s količinom većom od 0 m³ za odabrani filter.</td></tr>`;
+            } else {
+                items.forEach(({ wood, b, totalForStatus }) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(wood)}</td>
+                        <td class="py-2.5 px-4 text-right report-col-upisan ${(!showAllCols && statusMode !== 'Upisan') ? 'hidden' : ''}">${formatDecimalHR(b.upisan)}</td>
+                        <td class="py-2.5 px-4 text-right report-col-uplaceno ${(!showAllCols && statusMode !== 'Uplaćeno') ? 'hidden' : ''}">${formatDecimalHR(b.uplaceno)}</td>
+                        <td class="py-2.5 px-4 text-right report-col-otpremljeno ${(!showAllCols && statusMode !== 'Otpremljeno') ? 'hidden' : ''}">${formatDecimalHR(b.otpremljeno)}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatDecimalHR(totalForStatus)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            tfoot.innerHTML = `
                 <tr>
-                    <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(wood)}</td>
-                    <td class="py-2.5 px-4 text-right report-col-upisan ${(!showAllCols && statusMode !== 'Upisan') ? 'hidden' : ''}">${formatDecimalHR(b.upisan)}</td>
-                    <td class="py-2.5 px-4 text-right report-col-uplaceno ${(!showAllCols && statusMode !== 'Uplaćeno') ? 'hidden' : ''}">${formatDecimalHR(b.uplaceno)}</td>
-                    <td class="py-2.5 px-4 text-right report-col-otpremljeno ${(!showAllCols && statusMode !== 'Otpremljeno') ? 'hidden' : ''}">${formatDecimalHR(b.otpremljeno)}</td>
-                    <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatDecimalHR(totalForStatus)}</td>
-                </tr>`).join('')
-                : `<tr><td colspan="5" class="py-6 px-4 text-center text-slate-400">Nema vrsta drveta s količinom većom od 0 m³ za odabrani filter.</td></tr>`;
-            tfoot.innerHTML = `<tr>
-                <td class="py-3 px-4">UKUPNO</td>
-                <td class="py-3 px-4 text-right report-col-upisan ${(!showAllCols && statusMode !== 'Upisan') ? 'hidden' : ''}">${formatDecimalHR(sumUpisan)}</td>
-                <td class="py-3 px-4 text-right report-col-uplaceno ${(!showAllCols && statusMode !== 'Uplaćeno') ? 'hidden' : ''}">${formatDecimalHR(sumUplaceno)}</td>
-                <td class="py-3 px-4 text-right report-col-otpremljeno ${(!showAllCols && statusMode !== 'Otpremljeno') ? 'hidden' : ''}">${formatDecimalHR(sumOtpremljeno)}</td>
-                <td class="py-3 px-4 text-right">${formatDecimalHR(sumTotal)}</td>
-            </tr>`;
+                    <td class="py-3 px-4">UKUPNO</td>
+                    <td class="py-3 px-4 text-right report-col-upisan ${(!showAllCols && statusMode !== 'Upisan') ? 'hidden' : ''}">${formatDecimalHR(sumUpisan)}</td>
+                    <td class="py-3 px-4 text-right report-col-uplaceno ${(!showAllCols && statusMode !== 'Uplaćeno') ? 'hidden' : ''}">${formatDecimalHR(sumUplaceno)}</td>
+                    <td class="py-3 px-4 text-right report-col-otpremljeno ${(!showAllCols && statusMode !== 'Otpremljeno') ? 'hidden' : ''}">${formatDecimalHR(sumOtpremljeno)}</td>
+                    <td class="py-3 px-4 text-right">${formatDecimalHR(sumTotal)}</td>
+                </tr>
+            `;
         }
 
         function printReport() {
             const { fid, depot, statusMode, showAllCols, items, sumUpisan, sumUplaceno, sumOtpremljeno, sumTotal } = computeReportData();
             const fName = getForestryName(fid);
-            const html = `<!DOCTYPE html><html lang="hr"><head><meta charset="UTF-8"><title>Izvještaj</title><style>@page{size:A4;margin:14mm;}body{font-family:Arial,sans-serif;color:#000;margin:0;font-size:12px;}.toolbar{background:#1b5e20;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;}.toolbar button{background:#fff;color:#1b5e20;border:none;padding:6px 14px;border-radius:6px;font-weight:bold;cursor:pointer;}h1{font-size:17px;margin:14px 0 4px;color:#1b5e20;}table{width:100%;border-collapse:collapse;}tfoot td{font-weight:bold;background:#eef6ee;border-top:2px solid #1b5e20;padding:9px 8px;}@media print{.toolbar{display:none!important;}}</style></head><body><div class="toolbar"><span>Izvještaj — ${escapeHtml(fName)}</span><button onclick="window.print()">Ispiši</button></div><h1>Izvještaj o količinama ogrjevnog drveta</h1><div style="margin-bottom:14px;"><b>Šumarija:</b> ${escapeHtml(fName)} | <b>Radilište:</b> ${escapeHtml(depot)} | <b>Status:</b> ${escapeHtml(statusMode)}</div><table><thead><tr><th style="text-align:left;padding:8px;border-bottom:2px solid #1b5e20;">Vrsta drveta</th>${(showAllCols||statusMode==='Upisan')?'<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Upisan (m³)</th>':''}${(showAllCols||statusMode==='Uplaćeno')?'<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Uplaćeno (m³)</th>':''}${(showAllCols||statusMode==='Otpremljeno')?'<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Otpremljeno (m³)</th>':''}<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Ukupno (m³)</th></tr></thead><tbody>${items.length?items.map(({wood,b,totalForStatus})=>`<tr><td style="padding:7px 8px;border-bottom:1px solid #ddd;">${escapeHtml(wood)}</td>${(showAllCols||statusMode==='Upisan')?`<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;">${formatDecimalHR(b.upisan)}</td>`:''}${(showAllCols||statusMode==='Uplaćeno')?`<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;">${formatDecimalHR(b.uplaceno)}</td>`:''}${(showAllCols||statusMode==='Otpremljeno')?`<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;">${formatDecimalHR(b.otpremljeno)}</td>`:''}<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;font-weight:bold;">${formatDecimalHR(totalForStatus)}</td></tr>`).join(''):'<tr><td colspan="5" style="padding:14px;text-align:center;">Nema podataka.</td></tr>'}</tbody><tfoot><tr><td>UKUPNO</td>${(showAllCols||statusMode==='Upisan')?`<td style="text-align:right;">${formatDecimalHR(sumUpisan)}</td>`:''}${(showAllCols||statusMode==='Uplaćeno')?`<td style="text-align:right;">${formatDecimalHR(sumUplaceno)}</td>`:''}${(showAllCols||statusMode==='Otpremljeno')?`<td style="text-align:right;">${formatDecimalHR(sumOtpremljeno)}</td>`:''}<td style="text-align:right;">${formatDecimalHR(sumTotal)}</td></tr></tfoot></table><script>window.onload=function(){setTimeout(function(){window.print();},200);};<\/script></body></html>`;
+
+            const colHeader = `
+                <th style="text-align:left;padding:8px;border-bottom:2px solid #1b5e20;">Vrsta drveta</th>
+                ${(showAllCols || statusMode === 'Upisan') ? '<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Upisan (m³)</th>' : ''}
+                ${(showAllCols || statusMode === 'Uplaćeno') ? '<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Uplaćeno (m³)</th>' : ''}
+                ${(showAllCols || statusMode === 'Otpremljeno') ? '<th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Otpremljeno (m³)</th>' : ''}
+                <th style="text-align:right;padding:8px;border-bottom:2px solid #1b5e20;">Ukupno (m³)</th>
+            `;
+
+            const bodyRows = items.length
+                ? items.map(({ wood, b, totalForStatus }) => `
+                    <tr>
+                        <td style="padding:7px 8px;border-bottom:1px solid #ddd;">${escapeHtml(wood)}</td>
+                        ${(showAllCols || statusMode === 'Upisan') ? `<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;">${formatDecimalHR(b.upisan)}</td>` : ''}
+                        ${(showAllCols || statusMode === 'Uplaćeno') ? `<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;">${formatDecimalHR(b.uplaceno)}</td>` : ''}
+                        ${(showAllCols || statusMode === 'Otpremljeno') ? `<td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;">${formatDecimalHR(b.otpremljeno)}</td>` : ''}
+                        <td style="text-align:right;padding:7px 8px;border-bottom:1px solid #ddd;font-weight:bold;">${formatDecimalHR(totalForStatus)}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="5" style="padding:14px;text-align:center;color:#666;">Nema vrsta drveta s količinom većom od 0 m³.</td></tr>`;
+
+            const html = `<!DOCTYPE html>
+<html lang="hr"><head><meta charset="UTF-8"><title>Izvještaj</title>
+<style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: Arial, sans-serif; color: #000; margin: 0; font-size: 12px; }
+    .toolbar { background: #1b5e20; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .toolbar button { background: #fff; color: #1b5e20; border: none; padding: 6px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    h1 { font-size: 17px; margin: 14px 0 4px; color: #1b5e20; }
+    .meta { font-size: 12px; color: #333; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    tfoot td { font-weight: bold; background: #eef6ee; border-top: 2px solid #1b5e20; padding: 9px 8px; }
+    @media print { .toolbar { display: none !important; } }
+</style></head><body>
+    <div class="toolbar"><span>Izvještaj — ${escapeHtml(fName)}</span><button onclick="window.print()">Ispiši</button></div>
+    <h1>Izvještaj o količinama ogrjevnog drveta</h1>
+    <div class="meta"><b>Šumarija:</b> ${escapeHtml(fName)} &nbsp;|&nbsp; <b>Radilište:</b> ${escapeHtml(depot)} &nbsp;|&nbsp; <b>Status:</b> ${escapeHtml(statusMode)}</div>
+    <table><thead><tr>${colHeader}</tr></thead><tbody>${bodyRows}</tbody><tfoot><tr>
+        <td>UKUPNO</td>
+        ${(showAllCols || statusMode === 'Upisan') ? `<td style="text-align:right;">${formatDecimalHR(sumUpisan)}</td>` : ''}
+        ${(showAllCols || statusMode === 'Uplaćeno') ? `<td style="text-align:right;">${formatDecimalHR(sumUplaceno)}</td>` : ''}
+        ${(showAllCols || statusMode === 'Otpremljeno') ? `<td style="text-align:right;">${formatDecimalHR(sumOtpremljeno)}</td>` : ''}
+        <td style="text-align:right;">${formatDecimalHR(sumTotal)}</td>
+    </tr></tfoot></table>
+    <script>window.onload = function() { setTimeout(function() { window.print(); }, 200); };<\/script>
+</body></html>`;
+
             const win = window.open('', '_blank', 'width=900,height=700');
             if (win) { win.document.open(); win.document.write(html); win.document.close(); }
-            else { const iframe = document.getElementById('print-preview-iframe'); iframe.srcdoc = html; document.getElementById('modal-print-preview').classList.remove('hidden'); }
+            else {
+                const iframe = document.getElementById('print-preview-iframe');
+                iframe.srcdoc = html;
+                document.getElementById('modal-print-preview').classList.remove('hidden');
+            }
         }
 
         // ==========================================
         // NOVI KUPAC
         // ==========================================
         function populateCustomerListsForForestry(prefix, forestryId, selected = {}) {
-            populateSelect(`${prefix}-vrsta`, getSifrarniciEntries('woodTypes', forestryId).map(e => ({ value: e.value, label: e.label })), selected.vrsta || '');
-            populateSelect(`${prefix}-stovariste`, getSifrarniciEntries('depots', forestryId).map(e => ({ value: e.value, label: e.label })), selected.stovariste || '');
-            populateSelect(`${prefix}-prijevoznik`, getSifrarniciEntries('carriers', forestryId).map(e => ({ value: e.value, label: e.label })), selected.prijevoznik || '');
+            const lists = ensureForestryLists(forestryId);
+            populateSelect(`${prefix}-vrsta`, lists.woodTypes || [], selected.vrsta || '');
+            populateSelect(`${prefix}-stovariste`, lists.depots || [], selected.stovariste || '');
+            populateSelect(`${prefix}-prijevoznik`, lists.carriers || [], selected.prijevoznik || '');
         }
 
         function onNewCustomerForestryChange() {
-            populateCustomerListsForForestry('new', document.getElementById('new-forestry')?.value || getActiveForestryId());
+            const fid = document.getElementById('new-forestry')?.value || getActiveForestryId();
+            populateCustomerListsForForestry('new', fid);
         }
 
         function openNewCustomerView() {
@@ -1214,6 +1499,7 @@
             document.getElementById('new-rbr').value = getNextRbr();
             document.getElementById('new-datum').value = getTodayISO();
             document.getElementById('new-status').value = 'Upisan';
+
             const isAdmin = currentUser.role === 'admin';
             document.getElementById('new-forestry-wrap').classList.toggle('hidden', !isAdmin);
             if (isAdmin) {
@@ -1223,15 +1509,21 @@
                 document.getElementById('new-customer-subtitle').textContent = `Novi kupac će automatski biti dodijeljen šumariji: ${getForestryName(currentUser.forestryId)}.`;
             }
             populateCustomerListsForForestry('new', currentUser.forestryId);
+
             showView('new-customer');
         }
 
         async function saveNewCustomer(event) {
             event.preventDefault();
             if (!isAdminOrManager()) return;
-            const forestryId = currentUser.role === 'admin' ? document.getElementById('new-forestry').value : currentUser.forestryId;
+
+            const forestryId = currentUser.role === 'admin'
+                ? document.getElementById('new-forestry').value
+                : currentUser.forestryId;
+
             const newCust = {
-                id: 'c_' + Date.now(), forestryId,
+                id: 'c_' + Date.now(),
+                forestryId,
                 rbr: parseInt(document.getElementById('new-rbr').value, 10) || getNextRbr(),
                 racun: document.getElementById('new-racun').value.trim(),
                 ime: document.getElementById('new-ime').value.trim(),
@@ -1247,9 +1539,11 @@
                 status: normalizeStatus(document.getElementById('new-status').value),
                 datum: document.getElementById('new-datum').value
             };
+
             state.customers.push(newCust);
             saveLocalState();
             enqueueOutbox({ type: 'customer', clientId: newCust.id });
+
             if (navigator.onLine && sbClient) {
                 try {
                     const saved = await upsertCustomerToSupabase(newCust);
@@ -1258,8 +1552,13 @@
                     saveLocalState();
                     saveOutbox(loadOutbox().filter(q => !(q.type === 'customer' && String(q.clientId) === String(newCust.id))));
                     showToast(`Kupac "${newCust.ime}" je spremljen u bazu!`);
-                } catch (err) { showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info'); }
-            } else { setSyncStatus('Offline (čeka sink.)', 'warn'); showToast(`Offline: kupac "${newCust.ime}" spremljen lokalno.`); }
+                } catch (err) {
+                    showToast('Spremljeno lokalno (u redu za sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast(`Offline: kupac "${newCust.ime}" spremljen lokalno.`);
+            }
             showView('dashboard');
         }
 
@@ -1287,7 +1586,23 @@
         }
 
         function setStatusFilter(status) {
-            currentStatusFilter = (currentUser && currentUser.role === 'user') ? 'Uplaćeno' : status;
+            if (currentUser && currentUser.role === 'user') {
+                currentStatusFilter = 'Uplaćeno';
+            } else {
+                currentStatusFilter = status;
+            }
+            document.querySelectorAll('.status-filter-btn').forEach(btn => {
+                const filterVal = btn.getAttribute('data-status-filter');
+                if (currentUser && currentUser.role === 'user') {
+                    btn.classList.toggle('hidden', filterVal !== 'Uplaćeno');
+                } else {
+                    btn.classList.remove('hidden');
+                }
+                const isActive = filterVal === currentStatusFilter;
+                btn.className = `${btn.className.includes('hidden') ? 'hidden ' : ''}status-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold transition ` + (isActive
+                    ? 'bg-[#1b5e20] text-white shadow-sm'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-green-50');
+            });
             renderPaymentsTable();
         }
 
@@ -1301,58 +1616,95 @@
         function renderPaymentsTable() {
             const isUserRole = currentUser && currentUser.role === 'user';
             if (isUserRole) currentStatusFilter = 'Uplaćeno';
+
             document.querySelectorAll('.status-filter-btn').forEach(btn => {
                 const filterVal = btn.getAttribute('data-status-filter');
                 btn.classList.toggle('hidden', isUserRole && filterVal !== 'Uplaćeno');
                 const isActive = filterVal === currentStatusFilter;
-                btn.classList.toggle('bg-[#1b5e20]', isActive); btn.classList.toggle('text-white', isActive); btn.classList.toggle('shadow-sm', isActive);
-                btn.classList.toggle('bg-white', !isActive); btn.classList.toggle('border', !isActive); btn.classList.toggle('border-slate-200', !isActive); btn.classList.toggle('text-slate-700', !isActive);
+                btn.classList.toggle('bg-[#1b5e20]', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+                btn.classList.toggle('bg-white', !isActive);
+                btn.classList.toggle('border', !isActive);
+                btn.classList.toggle('border-slate-200', !isActive);
+                btn.classList.toggle('text-slate-700', !isActive);
             });
+
             const fFilter = document.getElementById('payments-forestry-filter');
             const isAdmin = currentUser && currentUser.role === 'admin';
             if (fFilter) {
                 fFilter.classList.toggle('hidden', !isAdmin);
                 if (isAdmin) {
                     const prev = fFilter.value || 'ALL';
-                    populateSelect('payments-forestry-filter', [{ value: 'ALL', label: 'Sve šumarije' }, ...state.forestries.map(f => ({ value: f.id, label: f.name }))], prev);
+                    populateSelect('payments-forestry-filter', [
+                        { value: 'ALL', label: 'Sve šumarije' },
+                        ...state.forestries.map(f => ({ value: f.id, label: f.name }))
+                    ], prev);
                 }
             }
+
             const query = document.getElementById('search-input').value.toLowerCase().trim();
             const tbody = document.getElementById('payments-tbody');
             const empty = document.getElementById('payments-empty');
             tbody.innerHTML = '';
+
             const selectedForestry = (isAdmin && fFilter) ? fFilter.value : null;
+
             const filtered = getVisibleCustomers().filter(c => {
-                if (isAdmin && selectedForestry && selectedForestry !== 'ALL' && (c.forestryId || 'sum_djurdjenovac') !== selectedForestry) return false;
-                const matchesSearch = !query || (c.ime || '').toLowerCase().includes(query) || (c.racun || '').toLowerCase().includes(query) || (c.stovariste || '').toLowerCase().includes(query) || (c.vrsta || '').toLowerCase().includes(query);
+                if (isAdmin && selectedForestry && selectedForestry !== 'ALL') {
+                    if ((c.forestryId || 'sum_djurdjenovac') !== selectedForestry) return false;
+                }
+                const matchesSearch = !query ||
+                    (c.ime || '').toLowerCase().includes(query) ||
+                    (c.racun || '').toLowerCase().includes(query) ||
+                    (c.stovariste || '').toLowerCase().includes(query) ||
+                    (c.vrsta || '').toLowerCase().includes(query);
                 if (!matchesSearch) return false;
-                return currentStatusFilter === 'Sve' || normalizeStatus(c.status) === currentStatusFilter;
+
+                const st = normalizeStatus(c.status);
+                if (currentStatusFilter === 'Sve') return true;
+                return st === currentStatusFilter;
             });
+
             filtered.sort((a, b) => {
-                let cmp = sortField === 'racun'
-                    ? (parseAccountNumber(a.racun) - parseAccountNumber(b.racun)) || String(a.racun ?? '').localeCompare(String(b.racun ?? ''), 'hr', { numeric: true })
-                    : String(a.ime ?? '').localeCompare(String(b.ime ?? ''), 'hr', { sensitivity: 'base' });
+                let cmp = 0;
+                if (sortField === 'racun') {
+                    cmp = parseAccountNumber(a.racun) - parseAccountNumber(b.racun);
+                    if (cmp === 0) cmp = String(a.racun ?? '').localeCompare(String(b.racun ?? ''), 'hr', { numeric: true });
+                } else {
+                    cmp = String(a.ime ?? '').localeCompare(String(b.ime ?? ''), 'hr', { sensitivity: 'base' });
+                }
                 return sortDirection === 'asc' ? cmp : -cmp;
             });
             updateSortIcons();
-            if (!filtered.length) { empty.classList.remove('hidden'); return; }
+
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
             empty.classList.add('hidden');
+
             filtered.forEach(c => {
                 const stLabel = normalizeStatus(c.status);
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-green-50/50 transition';
                 tr.innerHTML = `
                     <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${escapeHtml(c.racun || '-')}</td>
-                    <td class="py-3.5 px-4"><button type="button" onclick="openCustomerModal('${c.id}')" class="font-bold text-[#1b5e20] hover:underline text-left">${escapeHtml(c.ime)}</button></td>
+                    <td class="py-3.5 px-4">
+                        <button type="button" onclick="openCustomerModal('${c.id}')" class="font-bold text-[#1b5e20] hover:underline text-left">${escapeHtml(c.ime)}</button>
+                    </td>
                     <td class="py-3.5 px-4 text-slate-600 text-xs sm:text-sm">${escapeHtml(c.stovariste)}</td>
                     <td class="py-3.5 px-4 text-right font-semibold text-slate-800 hidden sm:table-cell">${formatDecimalHR(c.kolicina)} m³</td>
-                    <td class="py-3.5 px-4 text-center hidden md:table-cell"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(stLabel)}">${escapeHtml(stLabel)}</span></td>`;
+                    <td class="py-3.5 px-4 text-center hidden md:table-cell">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusBadgeClass(stLabel)}">${escapeHtml(stLabel)}</span>
+                    </td>
+                `;
                 tbody.appendChild(tr);
             });
         }
 
         // ==========================================
-        // MODAL: DETALJI KUPCA & ISPIS & EXCEL & JSON
+        // MODAL: DETALJI I UREĐIVANJE KUPCA
         // ==========================================
         function openCustomerModal(id) {
             const cust = state.customers.find(c => String(c.id) === String(id));
@@ -1360,6 +1712,7 @@
             activeCustomerId = cust.id;
             const canEdit = isAdminOrManager();
             const normStatus = normalizeStatus(cust.status);
+
             document.getElementById('edit-id').value = cust.id;
             document.getElementById('edit-rbr').value = cust.rbr;
             document.getElementById('edit-racun').value = cust.racun || '';
@@ -1372,24 +1725,38 @@
             document.getElementById('edit-datum').value = cust.datum || '';
             document.getElementById('edit-kolicina').value = Number(cust.kolicina || 0).toFixed(2);
             document.getElementById('edit-status').value = normStatus;
+
             populateCustomerListsForForestry('edit', cust.forestryId || currentUser?.forestryId, cust);
+
             document.getElementById('modal-cust-title').textContent = cust.ime;
-            document.getElementById('modal-cust-subtitle').textContent = canEdit ? `Redni broj: ${cust.rbr} | Status: ${normStatus} | ${getForestryName(cust.forestryId)}` : `Status: ${normStatus}`;
+            document.getElementById('modal-cust-subtitle').textContent = canEdit
+                ? `Redni broj: ${cust.rbr} | Status: ${normStatus} | ${getForestryName(cust.forestryId)}`
+                : `Status: ${normStatus}`;
+
             const readonlyNotice = document.getElementById('readonly-notice');
             const adminLeftActions = document.getElementById('admin-modal-actions-left');
             const adminSaveBtn = document.getElementById('admin-modal-save-btn');
             const sensitiveFields = document.querySelectorAll('#modal-customer .sensitive-field');
             const formInputs = document.querySelectorAll('#edit-customer-form input, #edit-customer-form select');
+
             if (canEdit) {
-                readonlyNotice.classList.add('hidden'); adminLeftActions.classList.remove('hidden'); adminSaveBtn.classList.remove('hidden');
+                readonlyNotice.classList.add('hidden');
+                adminLeftActions.classList.remove('hidden');
+                adminSaveBtn.classList.remove('hidden');
                 adminSaveBtn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Spremi</span>';
-                sensitiveFields.forEach(el => el.classList.remove('hidden')); formInputs.forEach(inp => inp.disabled = false);
+                sensitiveFields.forEach(el => el.classList.remove('hidden'));
+                formInputs.forEach(inp => inp.disabled = false);
             } else {
-                readonlyNotice.classList.remove('hidden'); adminLeftActions.classList.add('hidden'); adminSaveBtn.classList.remove('hidden');
+                readonlyNotice.classList.remove('hidden');
+                adminLeftActions.classList.add('hidden');
+                adminSaveBtn.classList.remove('hidden');
                 adminSaveBtn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Spremi status</span>';
-                sensitiveFields.forEach(el => el.classList.add('hidden')); formInputs.forEach(inp => inp.disabled = true);
-                document.getElementById('edit-status').disabled = false; document.getElementById('edit-id').disabled = false;
+                sensitiveFields.forEach(el => el.classList.add('hidden'));
+                formInputs.forEach(inp => inp.disabled = true);
+                document.getElementById('edit-status').disabled = false;
+                document.getElementById('edit-id').disabled = false;
             }
+
             document.getElementById('modal-customer').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -1399,30 +1766,50 @@
             const id = document.getElementById('edit-id').value;
             const idx = state.customers.findIndex(c => String(c.id) === String(id));
             if (idx === -1) return;
+
             if (!isAdminOrManager()) {
                 state.customers[idx].status = normalizeStatus(document.getElementById('edit-status').value);
-            } else {
-                state.customers[idx] = {
-                    ...state.customers[idx],
-                    rbr: parseInt(document.getElementById('edit-rbr').value, 10) || state.customers[idx].rbr,
-                    racun: document.getElementById('edit-racun').value.trim(),
-                    ime: document.getElementById('edit-ime').value.trim(),
-                    osobna: document.getElementById('edit-osobna').value.trim(),
-                    oib: document.getElementById('edit-oib').value.trim(),
-                    adresa: document.getElementById('edit-adresa').value.trim(),
-                    mjesto: document.getElementById('edit-mjesto').value.trim(),
-                    telefon: document.getElementById('edit-telefon').value.trim(),
-                    datum: document.getElementById('edit-datum').value,
-                    vrsta: document.getElementById('edit-vrsta').value,
-                    kolicina: parseFloat(document.getElementById('edit-kolicina').value) || 0,
-                    stovariste: document.getElementById('edit-stovariste').value,
-                    prijevoznik: document.getElementById('edit-prijevoznik').value,
-                    status: normalizeStatus(document.getElementById('edit-status').value)
-                };
+                saveLocalState();
+                enqueueOutbox({ type: 'customer', clientId: state.customers[idx].id });
+                if (navigator.onLine && sbClient) {
+                    try {
+                        await upsertCustomerToSupabase(state.customers[idx]);
+                        saveOutbox(loadOutbox().filter(q => !(q.type === 'customer' && String(q.clientId) === String(state.customers[idx].id))));
+                        showToast(`Status kupca "${state.customers[idx].ime}" je spremljen u bazu.`);
+                    } catch (err) {
+                        showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                    }
+                } else {
+                    setSyncStatus('Offline (čeka sink.)', 'warn');
+                    showToast('Offline: status spremljen lokalno.');
+                }
+                renderPaymentsTable();
+                closeModal('modal-customer');
+                return;
             }
-            const updated = state.customers[idx];
+
+            const updated = {
+                ...state.customers[idx],
+                rbr: parseInt(document.getElementById('edit-rbr').value, 10) || state.customers[idx].rbr,
+                racun: document.getElementById('edit-racun').value.trim(),
+                ime: document.getElementById('edit-ime').value.trim(),
+                osobna: document.getElementById('edit-osobna').value.trim(),
+                oib: document.getElementById('edit-oib').value.trim(),
+                adresa: document.getElementById('edit-adresa').value.trim(),
+                mjesto: document.getElementById('edit-mjesto').value.trim(),
+                telefon: document.getElementById('edit-telefon').value.trim(),
+                datum: document.getElementById('edit-datum').value,
+                vrsta: document.getElementById('edit-vrsta').value,
+                kolicina: parseFloat(document.getElementById('edit-kolicina').value) || 0,
+                stovariste: document.getElementById('edit-stovariste').value,
+                prijevoznik: document.getElementById('edit-prijevoznik').value,
+                status: normalizeStatus(document.getElementById('edit-status').value)
+            };
+
+            state.customers[idx] = updated;
             saveLocalState();
             enqueueOutbox({ type: 'customer', clientId: updated.id });
+
             if (navigator.onLine && sbClient) {
                 try {
                     const saved = await upsertCustomerToSupabase(updated);
@@ -1430,8 +1817,13 @@
                     saveLocalState();
                     saveOutbox(loadOutbox().filter(q => !(q.type === 'customer' && String(q.clientId) === String(updated.id))));
                     showToast('Podaci kupca su ažurirani u bazi.');
-                } catch (err) { showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info'); }
-            } else { setSyncStatus('Offline (čeka sink.)', 'warn'); showToast('Offline: promjene spremljene lokalno.'); }
+                } catch (err) {
+                    showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: promjene spremljene lokalno.');
+            }
             renderPaymentsTable();
             closeModal('modal-customer');
         }
@@ -1443,16 +1835,48 @@
             state.customers = state.customers.filter(c => String(c.id) !== String(activeCustomerId));
             saveLocalState();
             enqueueOutbox({ type: 'delete_customer', customer: cust });
+
             if (navigator.onLine && sbClient) {
-                try { await deleteCustomerFromSupabase(cust); showToast(`Kupac "${cust.ime}" je obrisan iz baze.`, 'info'); }
-                catch (err) { showToast('Obrisano lokalno (čeka sinkronizaciju): ' + err.message, 'info'); }
+                try {
+                    await deleteCustomerFromSupabase(cust);
+                    saveOutbox(loadOutbox().filter(q => !(q.type === 'delete_customer' && String(q.customer?.id) === String(cust.id))));
+                    showToast(`Kupac "${cust.ime}" je obrisan iz baze.`, 'info');
+                } catch (err) {
+                    showToast('Obrisano lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: brisanje spremljeno za sinkronizaciju.', 'info');
             }
             renderPaymentsTable();
             closeModal('modal-customer');
         }
 
+        // ==========================================
+        // ISPIS OBRAZACA
+        // ==========================================
         function getDefaultMemorandumHTML() {
-            return `<div style="font-family:Arial,sans-serif;color:#000;border-bottom:1.5px solid #1b5e20;padding-bottom:8px;margin-bottom:16px;"><div style="font-size:18px;font-weight:bold;color:#1b5e20;">HRVATSKE ŠUME d.o.o.</div><div style="font-size:10px;font-weight:bold;margin-top:4px;">${escapeHtml(getForestryName(currentUser?.forestryId).toUpperCase())}</div></div>`;
+            return `
+                <div style="font-family: Arial, sans-serif; color: #000; border-bottom: 1.5px solid #1b5e20; padding-bottom: 8px; margin-bottom: 16px;">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px;">
+                        <svg width="48" height="36" viewBox="0 0 60 44" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="0" y="0" width="60" height="44" rx="4" fill="#1b5e20"/>
+                            <path d="M12 32 L22 10 L32 32 Z" fill="#ffffff" opacity="0.9"/>
+                            <rect x="36" y="8" width="8" height="8" fill="#d32f2f"/>
+                            <rect x="44" y="8" width="8" height="8" fill="#ffffff"/>
+                            <rect x="36" y="16" width="8" height="8" fill="#ffffff"/>
+                            <rect x="44" y="16" width="8" height="8" fill="#d32f2f"/>
+                            <rect x="36" y="24" width="8" height="8" fill="#d32f2f"/>
+                            <rect x="44" y="24" width="8" height="8" fill="#ffffff"/>
+                        </svg>
+                        <div>
+                            <div style="font-size:18px; font-weight:bold; color:#1b5e20; letter-spacing:0.5px;">HRVATSKE ŠUME d.o.o.</div>
+                            <div style="font-size:8.5px; color:#222;">10000 Zagreb, Ulica kneza Branimira 1 • MB 3631133 • OIB 69693144506 • IBAN: HR46 2340 0091 1001 0036 0</div>
+                        </div>
+                    </div>
+                    <div style="font-size:10px; font-weight:bold; margin-top:4px;">${escapeHtml(getForestryName(currentUser?.forestryId).toUpperCase())}</div>
+                </div>
+            `;
         }
 
         function buildPrintDocumentHTML(c) {
@@ -1461,8 +1885,111 @@
             const kolicinaHR = formatDecimalHR(c.kolicina);
             const forestryFullName = getForestryName(c.forestryId || currentUser?.forestryId);
             const forestryShortName = forestryFullName.replace(/^Šumarija\s+/i, '').trim() || 'Đurđenovac';
-            const memoBlock = state.memorandumImage ? `<div style="margin-bottom:16px;"><img src="${state.memorandumImage}" style="max-width:100%;max-height:110px;object-fit:contain;" alt="Memorandum"></div>` : getDefaultMemorandumHTML();
-            return `<!DOCTYPE html><html lang="hr"><head><meta charset="UTF-8"><title>Obrasci</title><style>@page{size:A4;margin:12mm 16mm;}body{font-family:Arial,sans-serif;color:#000;margin:0;font-size:13px;}.page{padding:8px 12px;}.page-break{page-break-after:always;}@media print{.page{padding:0;}}</style></head><body><div class="page page-break"><h2>UPISNIK ${escapeHtml(c.rbr)}/2027</h2><p><b>Ime:</b> ${escapeHtml(c.ime)} | <b>Adresa:</b> ${escapeHtml(fullAdresa)} | <b>Datum:</b> ${escapeHtml(datumHR)} | <b>Količina:</b> ${escapeHtml(kolicinaHR)} m³</p></div><div class="page">${memoBlock}<p><b>Šumarija:</b> ${escapeHtml(forestryShortName)} | <b>Vrsta:</b> ${escapeHtml(c.vrsta)} | <b>Stovarište:</b> ${escapeHtml(c.stovariste)}</p></div><script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>`;
+            const memoBlock = state.memorandumImage
+                ? `<div style="margin-bottom:16px;"><img src="${state.memorandumImage}" style="max-width:100%; max-height:110px; object-fit:contain;" alt="Memorandum"></div>`
+                : getDefaultMemorandumHTML();
+
+            return `<!DOCTYPE html>
+<html lang="hr"><head><meta charset="UTF-8"><title>Obrasci</title>
+<style>
+    @page { size: A4; margin: 12mm 16mm; }
+    body { font-family: Arial, sans-serif; color: #000; margin: 0; padding: 0; font-size: 13px; }
+    .toolbar { background: #1b5e20; color: #fff; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .toolbar button { background: #fff; color: #1b5e20; border: none; padding: 7px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .page { width: 100%; box-sizing: border-box; padding: 8px 12px; }
+    .page-break { page-break-after: always; }
+    .line-field { text-align: center; width: 280px; margin-bottom: 22px; }
+    .line-val { border-bottom: 1.5px solid #000; padding-bottom: 3px; font-weight: bold; font-size: 14px; min-height: 20px; }
+    .line-lbl { font-size: 10px; margin-top: 3px; }
+    .stmt-header { margin-bottom: 34px; line-height: 1.8; font-size: 13.5px; }
+    .stmt-title { text-align: center; font-size: 16px; font-weight: bold; letter-spacing: 0.5px; margin: 26px 0 28px; }
+    .stmt-p { margin: 0 0 18px; line-height: 1.65; font-size: 13.5px; }
+    .stmt-inline { display: inline-block; min-width: 110px; border-bottom: 1.2px solid #000; padding: 0 6px; font-weight: bold; text-align: center; }
+    .stmt-sig-row { display: flex; justify-content: flex-end; margin: 36px 0 38px; }
+    .stmt-sig-box { width: 250px; text-align: center; font-size: 12px; }
+    .stmt-sig-line { border-top: 1.2px solid #000; padding-top: 4px; margin-top: 36px; }
+    @media print { .toolbar { display: none !important; } .page { padding: 0; } }
+</style></head><body>
+    <div class="toolbar"><span>Obrasci za ispis — <b>${escapeHtml(c.ime)}</b> (UPISNIK ${escapeHtml(c.rbr)}/2027)</span><button onclick="window.print()">Ispiši</button></div>
+    <div class="page page-break">
+        <div style="margin-top: 15px;">
+            <div class="line-field"><div class="line-val">${escapeHtml(c.ime)}</div><div class="line-lbl">Prezime i ime</div></div>
+            <div class="line-field"><div class="line-val">${escapeHtml(fullAdresa)}</div><div class="line-lbl">Adresa stanovanja</div></div>
+            <div class="line-field"><div class="line-val">${escapeHtml(c.telefon || '')}</div><div class="line-lbl">Broj telefona</div></div>
+            <div class="line-field"><div class="line-val">${escapeHtml(datumHR)}</div><div class="line-lbl">Datum</div></div>
+        </div>
+        <div style="text-align: center; margin: 70px 0 60px; font-size: 20px; font-weight: bold;">
+            UPISNIK ( &nbsp;&nbsp;<span style="display:inline-block; min-width:36px; border-bottom:1.5px solid #000; line-height:1.1;">${escapeHtml(c.rbr)}</span>&nbsp;&nbsp; / 2027 )
+            <div style="font-size: 10px; font-weight: normal; margin-top: 3px;">broj</div>
+        </div>
+        <div style="margin-left: 20px; font-size: 14px; line-height: 2.2;">
+            <div>Potreba za kupnjom ogrijeva</div>
+            <div style="margin-left: 36px;">1. VIŠEMETARSKOG DRVETA &nbsp;&nbsp;<span style="display:inline-block; width:130px; border-bottom:1.5px solid #000; text-align:center; font-weight:bold;">${escapeHtml(kolicinaHR)}</span> &nbsp; m³</div>
+            <div style="margin-left: 36px;">2. U SAMOIZRADI &nbsp;&nbsp;<span style="display:inline-block; width:150px; border-bottom:1.5px solid #000;">&nbsp;</span> &nbsp; m³</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:160px; padding: 0 10px;">
+            <div style="width:220px; text-align:center;"><div style="border-top:1.5px solid #000; padding-top:4px; font-size:11px;">Potpis</div></div>
+            <div style="width:260px; text-align:center;"><div style="border-top:1.5px solid #000; padding-top:4px; font-size:11px;">Pregledao i uputio upravitelj šumarije</div></div>
+        </div>
+    </div>
+    <div class="page page-break">
+        ${memoBlock}
+        <div style="margin: 22px 0 28px; font-size: 13px;">${escapeHtml(forestryShortName)}, &nbsp;&nbsp; <b>${escapeHtml(datumHR)}</b></div>
+        <div style="font-size: 13px; font-weight: bold; margin-bottom: 24px;">PREDMET: Zahtjev za kupnju ogrjevnog drveta (VM)</div>
+        <div style="font-size: 13px; line-height: 2.3;">
+            <div style="text-align:center;">Ja, <span style="display:inline-block; min-width:170px; border-bottom:1.2px solid #000; font-weight:bold;">${escapeHtml(c.ime)}</span> &nbsp; iz &nbsp; <span style="display:inline-block; min-width:260px; border-bottom:1.2px solid #000; font-weight:bold;">${escapeHtml(fullAdresa)}</span></div>
+            <div style="margin-top:10px;">OIB: <span style="display:inline-block; min-width:120px; border-bottom:1.2px solid #000; text-align:center; font-weight:bold;">${escapeHtml(c.oib || '')}</span> &nbsp;&nbsp; kupio bih na PS &nbsp;&nbsp; <span style="display:inline-block; min-width:260px; border-bottom:1.2px solid #000; text-align:center; font-weight:bold;">${escapeHtml(c.stovariste)}</span></div>
+            <div style="margin-top:18px; margin-left: 70px;"><span style="display:inline-block; min-width:260px; border-bottom:1.2px solid #000; text-align:center; font-weight:bold; font-size:14px;">${escapeHtml(c.vrsta)} &nbsp;&nbsp;&nbsp; ${escapeHtml(kolicinaHR)} &nbsp; m³</span></div>
+            <div style="margin-top: 28px;">Prijevoz kamionima Hrvatskih šuma d.o.o. &nbsp;&nbsp;&nbsp;&nbsp; <b>DA &nbsp;/&nbsp; NE</b></div>
+        </div>
+        <div style="margin-top: 40px; text-align: right; padding-right: 40px;"><div style="display:inline-block; width:200px; text-align:center;"><div style="font-size:12px; margin-bottom:38px;">POTPIS STRANKE:</div><div style="border-top:1.2px solid #000;"></div></div></div>
+        <div style="border-top: 1px dashed #000; margin: 40px 0 28px;"></div>
+        <div style="font-size: 13px; font-weight: bold; margin-bottom: 20px;">PREDMET: Odobrenje za uplatu ogrjevnog drveta (VM)</div>
+        <div style="font-size: 13px; line-height: 1.8; text-indent: 40px;">Temeljem Odluke Uprave Društva od 04.09.2012. i 01.03.2017. godine i gore podnesenog zahtjeva, odobravam uplatu ogrijeva.</div>
+        <div style="margin-top: 70px; text-align: right; padding-right: 40px;"><div style="display:inline-block; width:220px; text-align:center;"><div style="font-size:12px; margin-bottom:44px;">UPRAVITELJ ŠUMARIJE:</div><div style="border-top:1.2px solid #000;"></div></div></div>
+    </div>
+    <div class="page">
+        <div class="stmt-header">
+            <div>Ime i prezime kupca: &nbsp; <b>${escapeHtml(c.ime)}</b></div>
+            <div>Adresa: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>${escapeHtml(fullAdresa)}</b></div>
+        </div>
+        <div class="stmt-title">IZJAVA</div>
+        <p class="stmt-p">
+            kojom ja, <span class="stmt-inline" style="min-width:175px;">${escapeHtml(c.ime)}</span>
+            OIB: <span class="stmt-inline" style="min-width:135px;">${escapeHtml(c.oib || '')}</span>
+            izjavljujem pod materijalnom i kaznenom odgovornošću da sam uplatio
+            <span class="stmt-inline" style="min-width:95px;">${escapeHtml(kolicinaHR)}</span>
+            m³/prm ogrjevnog drva koja ću koristiti isključivo za vlastite potrebe i ista neću ustupiti drugim osobama niti ih prodati.
+        </p>
+        <p class="stmt-p">
+            Suglasan/suglasna sam da nakon otpreme ogrjevnog drva ovlaštena osoba nadležne šumarije može na mojoj adresi izvršiti kontrolu je li uplaćeni ogrijev dovezen na moju adresu.
+        </p>
+        <p class="stmt-p">
+            U slučaju suprotnog postupka snosim isključivu odgovornost za eventualno počinjenje prekršaja ili kaznenog djela.
+        </p>
+        <p class="stmt-p">
+            Ovu izjavu dajem dobrovoljno i bez ikakve prisile.
+        </p>
+        <div class="stmt-sig-row">
+            <div class="stmt-sig-box">
+                <div class="stmt-sig-line">(potpis)</div>
+            </div>
+        </div>
+        <div style="margin: 26px 0 32px; font-size: 13.5px;">
+            U ${escapeHtml(forestryShortName)}u, ${escapeHtml(datumHR)}
+        </div>
+        <p class="stmt-p">
+            Potvrđujem da je kupac <span class="stmt-inline" style="min-width:185px;">${escapeHtml(c.ime)}</span>
+            ovu izjavu potpisao/la dana &nbsp; <b>${escapeHtml(datumHR)}</b>
+            u prostorijama ${escapeHtml(forestryFullName.toLowerCase())} prilikom uplate ogrjevnog drva.
+        </p>
+        <div style="margin-top: 38px; font-size: 13.5px;">
+            <div>Ovlašteni radnik prodavatelja:</div>
+            <div style="width: 220px; border-bottom: 1.2px solid #000; height: 34px;"></div>
+        </div>
+    </div>
+    <script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };<\/script>
+</body></html>`;
         }
 
         function printActiveCustomer() {
@@ -1471,7 +1998,11 @@
             const html = buildPrintDocumentHTML(cust);
             const win = window.open('', '_blank', 'width=900,height=750');
             if (win) { win.document.open(); win.document.write(html); win.document.close(); }
-            else { const iframe = document.getElementById('print-preview-iframe'); iframe.srcdoc = html; document.getElementById('modal-print-preview').classList.remove('hidden'); }
+            else {
+                const iframe = document.getElementById('print-preview-iframe');
+                iframe.srcdoc = html;
+                document.getElementById('modal-print-preview').classList.remove('hidden');
+            }
         }
 
         function printIframeContent() {
@@ -1479,6 +2010,9 @@
             if (iframe && iframe.contentWindow) iframe.contentWindow.print();
         }
 
+        // ==========================================
+        // EXCEL I JSON BACKUP
+        // ==========================================
         function exportToExcel() {
             if (!isAdminOrManager() || typeof XLSX === 'undefined') return;
             const list = getVisibleCustomers();
@@ -1495,7 +2029,10 @@
             if (currentUser.role !== 'admin') return;
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `Sumarija_backup_${getTodayISO()}.json`; a.click();
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sumarija_backup_${getTodayISO()}.json`;
+            a.click();
             URL.revokeObjectURL(url);
             showToast('Sigurnosna kopija (.json) je spremljena.');
         }
@@ -1508,27 +2045,38 @@
             reader.onload = async function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!parsed || !Array.isArray(parsed.customers)) { showToast('Neispravna sigurnosna kopija.', 'error'); return; }
+                    if (!parsed || !Array.isArray(parsed.customers)) {
+                        showToast('Neispravna sigurnosna kopija.', 'error');
+                        return;
+                    }
                     state = migrateForestrySettings({ ...structuredClone(DEFAULT_STATE), ...parsed });
-                    saveLocalState(); populateLoginDropdown(); updateDashboardUI();
+                    saveLocalState();
+                    populateLoginDropdown();
+                    updateDashboardUI();
                     if (sbClient && navigator.onLine) {
-                        await saveSettingsToSupabase(); await syncUsersToSupabase();
-                        for (const c of state.customers) await upsertCustomerToSupabase(c);
+                        await saveSettingsToSupabase();
+                        await syncUsersToSupabase();
+                        for (const c of state.customers) {
+                            await upsertCustomerToSupabase(c);
+                        }
                     }
                     showToast('Podaci su učitani i sinkronizirani sa Supabaseom!');
-                } catch (err) { showToast('Greška pri sinkronizaciji: ' + err.message, 'error'); }
+                } catch (err) {
+                    showToast('Greška pri sinkronizaciji: ' + err.message, 'error');
+                }
                 event.target.value = '';
             };
             reader.readAsText(file);
         }
 
         // ==========================================
-        // POSTAVKE: ŠUMARIJE, UPRAVITELJI, ŠIFRARNICI (PUBLIC.SIFRARNICI)
+        // POSTAVKE: ŠUMARIJE I UPRAVITELJI (ADMIN)
         // ==========================================
         function openForestriesAdminModal() {
             if (currentUser.role !== 'admin') return;
             populateSelect('new-mgr-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })));
-            renderForestriesEditList(); renderManagersEditList();
+            renderForestriesEditList();
+            renderManagersEditList();
             document.getElementById('modal-forestries-admin').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -1536,10 +2084,14 @@
         function renderForestriesEditList() {
             const box = document.getElementById('forestries-edit-list');
             box.innerHTML = '';
-            state.forestries.forEach(f => {
+            state.forestries.forEach((f) => {
                 const div = document.createElement('div');
                 div.className = 'flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
-                div.innerHTML = `<input type="text" value="${escapeHtml(f.name)}" onchange="updateForestryField('${f.id}','name',this.value)" class="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"><input type="text" value="${escapeHtml(f.code||'')}" onchange="updateForestryField('${f.id}','code',this.value)" placeholder="Ozn." class="w-20 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono"><button type="button" onclick="deleteForestry('${f.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+                div.innerHTML = `
+                    <input type="text" value="${escapeHtml(f.name)}" onchange="updateForestryField('${f.id}', 'name', this.value)" class="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                    <input type="text" value="${escapeHtml(f.code || '')}" onchange="updateForestryField('${f.id}', 'code', this.value)" placeholder="Ozn." class="w-20 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono">
+                    <button type="button" onclick="deleteForestry('${f.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                `;
                 box.appendChild(div);
             });
             lucide.createIcons();
@@ -1549,12 +2101,20 @@
             const box = document.getElementById('managers-edit-list');
             box.innerHTML = '';
             const managers = state.users.filter(u => u.role === 'manager');
-            if (!managers.length) { box.innerHTML = '<div class="text-xs text-slate-500">Nema unesenih upravitelja.</div>'; return; }
+            if (!managers.length) {
+                box.innerHTML = '<div class="text-xs text-slate-500">Nema unesenih upravitelja.</div>';
+                return;
+            }
             managers.forEach(m => {
                 const div = document.createElement('div');
                 div.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
                 const fOptions = state.forestries.map(f => `<option value="${escapeHtml(f.id)}" ${f.id === m.forestryId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('');
-                div.innerHTML = `<input type="text" value="${escapeHtml(m.username)}" onchange="updateUserField('${m.id}','username',this.value)" class="flex-1 min-w-[110px] bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"><input type="text" value="${escapeHtml(m.password)}" onchange="updateUserField('${m.id}','password',this.value)" class="w-24 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono"><select onchange="updateUserField('${m.id}','forestryId',this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold max-w-[160px]">${fOptions}</select><button type="button" onclick="deleteManager('${m.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+                div.innerHTML = `
+                    <input type="text" value="${escapeHtml(m.username)}" onchange="updateUserField('${m.id}', 'username', this.value)" class="flex-1 min-w-[110px] bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                    <input type="text" value="${escapeHtml(m.password)}" onchange="updateUserField('${m.id}', 'password', this.value)" class="w-24 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono">
+                    <select onchange="updateUserField('${m.id}', 'forestryId', this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold max-w-[160px]">${fOptions}</select>
+                    <button type="button" onclick="deleteManager('${m.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                `;
                 box.appendChild(div);
             });
             lucide.createIcons();
@@ -1569,8 +2129,10 @@
             const id = 'sum_' + Date.now();
             state.forestries.push({ id, name, code });
             ensureForestryLists(id);
-            document.getElementById('new-forestry-name').value = ''; document.getElementById('new-forestry-code').value = '';
-            renderForestriesEditList(); renderManagersEditList();
+            document.getElementById('new-forestry-name').value = '';
+            document.getElementById('new-forestry-code').value = '';
+            renderForestriesEditList();
+            renderManagersEditList();
             populateSelect('new-mgr-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })));
             populateLoginDropdown();
             await persistSettingsWithToast(`Šumarija "${name}" je dodana.`);
@@ -1580,14 +2142,22 @@
             const f = state.forestries.find(x => x.id === id);
             if (!f || !value.trim()) return;
             f[field] = field === 'code' ? value.trim().toUpperCase() : value.trim();
-            renderManagersEditList(); populateLoginDropdown();
+            renderManagersEditList();
+            populateSelect('new-mgr-forestry', state.forestries.map(x => ({ value: x.id, label: x.name })));
+            populateLoginDropdown();
             await persistSettingsWithToast('Šumarija je ažurirana.');
         }
 
         async function deleteForestry(id) {
-            if (state.forestries.length <= 1) { showToast('Mora postojati barem jedna šumarija.', 'error'); return; }
+            if (state.forestries.length <= 1) {
+                showToast('Mora postojati barem jedna šumarija.', 'error');
+                return;
+            }
             state.forestries = state.forestries.filter(f => f.id !== id);
-            renderForestriesEditList(); renderManagersEditList(); populateLoginDropdown();
+            renderForestriesEditList();
+            renderManagersEditList();
+            populateSelect('new-mgr-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })));
+            populateLoginDropdown();
             await persistSettingsWithToast('Šumarija je obrisana.');
         }
 
@@ -1599,7 +2169,8 @@
             const forestryId = document.getElementById('new-mgr-forestry').value;
             if (!username || !password || !forestryId) return;
             state.users.push({ id: 'm_' + Date.now(), username, password, role: 'manager', forestryId });
-            document.getElementById('new-mgr-name').value = ''; document.getElementById('new-mgr-pass').value = '';
+            document.getElementById('new-mgr-name').value = '';
+            document.getElementById('new-mgr-pass').value = '';
             renderManagersEditList();
             await persistUsersWithToast(`Upravitelj "${username}" je dodan.`);
         }
@@ -1610,17 +2181,16 @@
             await persistUsersWithToast('Upravitelj je obrisan.');
         }
 
-        async function openListSettingModal(key, title) {
+        // ==========================================
+        // POSTAVKE: ŠIFRARNICI PO ŠUMARIJI, KORISNICI, ADMIN, MEMO
+        // ==========================================
+        function openListSettingModal(key, title) {
             if (!isAdminOrManager()) return;
             activeListKey = key;
-            const isAdmin = currentUser.role === 'admin';
             const fid = getActiveForestryId();
-            document.getElementById('list-setting-title').textContent = isAdmin ? `${title} — Sve šumarije` : `${title} — ${getForestryName(fid)}`;
-            const adminWrap = document.getElementById('list-admin-forestry-wrap');
-            adminWrap.classList.toggle('hidden', !isAdmin);
-            if (isAdmin) populateSelect('list-target-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })), fid);
+            ensureForestryLists(fid);
+            document.getElementById('list-setting-title').textContent = `${title} — ${getForestryName(fid)}`;
             document.getElementById('list-new-item').value = '';
-            await loadSifrarniciFromDb();
             renderListSettingItems();
             document.getElementById('modal-list-setting').classList.remove('hidden');
             lucide.createIcons();
@@ -1629,69 +2199,14 @@
         function renderListSettingItems() {
             const ul = document.getElementById('list-setting-items');
             ul.innerHTML = '';
-            const entries = getSifrarniciEntries(activeListKey, getActiveForestryId());
-            entries.forEach(entry => {
+            const items = ensureForestryLists(getActiveForestryId())[activeListKey] || [];
+            items.forEach((item, idx) => {
                 const li = document.createElement('li');
                 li.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2';
-                const badge = currentUser?.role === 'admin'
-                    ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-green-100 text-[#1b5e20] shrink-0">${escapeHtml(getForestryMeta(entry.forestryId).code || getForestryName(entry.forestryId))}</span>`
-                    : '';
-                li.innerHTML = `
-                    <span class="flex-1 text-sm font-medium text-slate-800">${escapeHtml(entry.value)}</span>
-                    ${badge}
-                    <button type="button" onclick="deleteSifrarnikItem(${entry.id ?? 'null'}, '${escapeHtml(entry.forestryId)}', '${escapeHtml(entry.value)}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+                li.innerHTML = `<input type="text" value="${escapeHtml(item)}" onchange="editListItem(${idx}, this.value)" class="flex-1 bg-transparent text-sm font-medium outline-none focus:text-[#1b5e20]"><button type="button" onclick="deleteListItem(${idx})" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
                 ul.appendChild(li);
             });
             lucide.createIcons();
-        }
-
-        async function addListItem(event) {
-            event.preventDefault();
-            const val = document.getElementById('list-new-item').value.trim();
-            if (!val) return;
-            const targetFid = currentUser.role === 'admin'
-                ? document.getElementById('list-target-forestry').value
-                : getActiveForestryId();
-            const vrsta = LIST_KEY_TO_VRSTA[activeListKey];
-
-            // Lokalna rezerva
-            const localList = ensureForestryLists(targetFid)[activeListKey];
-            if (!localList.includes(val)) localList.push(val);
-            saveLocalState();
-
-            if (sbClient && navigator.onLine) {
-                const { data, error } = await sbClient
-                    .from('sifrarnici')
-                    .insert([{ vrsta, naziv: val, forestry_id: targetFid }])
-                    .select()
-                    .single();
-                if (error) {
-                    showToast('Greška pri upisu u sifrarnici: ' + error.message, 'error');
-                    return;
-                }
-                if (data) sifrarniciRows.push(data);
-            }
-            document.getElementById('list-new-item').value = '';
-            renderListSettingItems();
-            showToast(`Stavka "${val}" dodana za ${getForestryName(targetFid)}.`);
-        }
-
-        async function deleteSifrarnikItem(dbId, forestryId, naziv) {
-            const vrsta = LIST_KEY_TO_VRSTA[activeListKey];
-            if (sbClient && navigator.onLine) {
-                const q = dbId != null
-                    ? sbClient.from('sifrarnici').delete().eq('id', dbId)
-                    : sbClient.from('sifrarnici').delete().eq('forestry_id', forestryId).eq('vrsta', vrsta).eq('naziv', naziv);
-                const { error } = await q;
-                if (error) { showToast('Greška pri brisanju: ' + error.message, 'error'); return; }
-                sifrarniciRows = sifrarniciRows.filter(r => dbId != null ? r.id !== dbId : !(r.forestry_id === forestryId && r.vrsta === vrsta && r.naziv === naziv));
-            }
-            const localList = ensureForestryLists(forestryId)[activeListKey] || [];
-            const idx = localList.indexOf(naziv);
-            if (idx !== -1) localList.splice(idx, 1);
-            saveLocalState();
-            renderListSettingItems();
-            showToast('Stavka je obrisana.');
         }
 
         async function persistSettingsWithToast(msg) {
@@ -1702,17 +2217,53 @@
                     await saveSettingsToSupabase();
                     saveOutbox(loadOutbox().filter(q => q.type !== 'settings'));
                     showToast(msg);
-                } catch (err) { showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info'); }
-            } else { setSyncStatus('Offline (čeka sink.)', 'warn'); showToast('Offline: postavke spremljene lokalno.'); }
+                } catch (err) {
+                    showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: postavke spremljene lokalno.');
+            }
+        }
+
+        async function addListItem(event) {
+            event.preventDefault();
+            const val = document.getElementById('list-new-item').value.trim();
+            if (!val) return;
+            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
+            list.push(val);
+            document.getElementById('list-new-item').value = '';
+            renderListSettingItems();
+            await persistSettingsWithToast('Stavka je dodana za ovu šumariju.');
+        }
+
+        async function editListItem(idx, newVal) {
+            const trimmed = newVal.trim();
+            if (!trimmed) return;
+            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
+            list[idx] = trimmed;
+            await persistSettingsWithToast('Stavka je ažurirana.');
+        }
+
+        async function deleteListItem(idx) {
+            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
+            list.splice(idx, 1);
+            renderListSettingItems();
+            await persistSettingsWithToast('Stavka je obrisana.');
         }
 
         function openUsersModal() {
             if (!isAdminOrManager()) return;
             const isAdmin = currentUser.role === 'admin';
-            document.getElementById('users-modal-title').textContent = isAdmin ? 'Korisnici (sve šumarije)' : `Korisnici — ${getForestryName(currentUser.forestryId)}`;
+            document.getElementById('users-modal-title').textContent = isAdmin
+                ? 'Korisnici (sve šumarije)'
+                : `Korisnici — ${getForestryName(currentUser.forestryId)}`;
+
             const fSel = document.getElementById('new-user-forestry');
             fSel.classList.toggle('hidden', !isAdmin);
-            if (isAdmin) populateSelect('new-user-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })), currentUser.forestryId);
+            if (isAdmin) {
+                populateSelect('new-user-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })), currentUser.forestryId);
+            }
             renderUsersList();
             document.getElementById('modal-users').classList.remove('hidden');
             lucide.createIcons();
@@ -1722,23 +2273,44 @@
             const container = document.getElementById('users-list');
             container.innerHTML = '';
             const isAdmin = currentUser.role === 'admin';
-            const visibleUsers = state.users.filter(u => u.role !== 'manager' && (isAdmin || u.forestryId === currentUser.forestryId));
-            if (!visibleUsers.length) { container.innerHTML = '<div class="text-xs text-slate-500">Nema korisnika u ovoj šumariji.</div>'; return; }
+            const visibleUsers = state.users.filter(u => {
+                if (u.role === 'manager') return false;
+                if (isAdmin) return true;
+                return u.forestryId === currentUser.forestryId;
+            });
+
+            if (!visibleUsers.length) {
+                container.innerHTML = '<div class="text-xs text-slate-500">Nema korisnika u ovoj šumariji.</div>';
+                return;
+            }
+
             visibleUsers.forEach(u => {
                 const div = document.createElement('div');
                 div.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5';
-                const fSelect = isAdmin ? `<select onchange="updateUserField('${u.id}','forestryId',this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold max-w-[145px]">${state.forestries.map(f => `<option value="${escapeHtml(f.id)}" ${f.id === u.forestryId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}</select>` : '';
-                div.innerHTML = `<input type="text" value="${escapeHtml(u.username)}" onchange="updateUserField('${u.id}','username',this.value)" class="flex-1 min-w-[100px] bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"><input type="text" value="${escapeHtml(u.password)}" onchange="updateUserField('${u.id}','password',this.value)" class="w-24 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono">${fSelect}<button type="button" onclick="deleteUser('${u.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+                const fSelect = isAdmin
+                    ? `<select onchange="updateUserField('${u.id}', 'forestryId', this.value)" class="bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-semibold max-w-[145px]">${state.forestries.map(f => `<option value="${escapeHtml(f.id)}" ${f.id === u.forestryId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}</select>`
+                    : '';
+                div.innerHTML = `<input type="text" value="${escapeHtml(u.username)}" onchange="updateUserField('${u.id}', 'username', this.value)" class="flex-1 min-w-[100px] bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold"><input type="text" value="${escapeHtml(u.password)}" onchange="updateUserField('${u.id}', 'password', this.value)" class="w-24 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono">${fSelect}<button type="button" onclick="deleteUser('${u.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
                 container.appendChild(div);
             });
             lucide.createIcons();
         }
 
         async function persistUsersWithToast(msg) {
-            saveLocalState(); populateLoginDropdown(); enqueueOutbox({ type: 'users' });
+            saveLocalState();
+            populateLoginDropdown();
+            enqueueOutbox({ type: 'users' });
             if (navigator.onLine && sbClient) {
-                try { await syncUsersToSupabase(); saveOutbox(loadOutbox().filter(q => q.type !== 'users')); showToast(msg); }
-                catch (err) { showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info'); }
+                try {
+                    await syncUsersToSupabase();
+                    saveOutbox(loadOutbox().filter(q => q.type !== 'users'));
+                    showToast(msg);
+                } catch (err) {
+                    showToast('Spremljeno lokalno (čeka sinkronizaciju): ' + err.message, 'info');
+                }
+            } else {
+                setSyncStatus('Offline (čeka sink.)', 'warn');
+                showToast('Offline: korisnici spremljeni lokalno.');
             }
         }
 
@@ -1748,16 +2320,21 @@
             const username = document.getElementById('new-user-name').value.trim();
             const password = document.getElementById('new-user-pass').value.trim();
             if (!username || !password) return;
-            const forestryId = currentUser.role === 'admin' ? document.getElementById('new-user-forestry').value : currentUser.forestryId;
+            const forestryId = currentUser.role === 'admin'
+                ? document.getElementById('new-user-forestry').value
+                : currentUser.forestryId;
+
             state.users.push({ id: 'u_' + Date.now(), username, password, role: 'user', forestryId });
-            document.getElementById('new-user-name').value = ''; document.getElementById('new-user-pass').value = '';
+            document.getElementById('new-user-name').value = '';
+            document.getElementById('new-user-pass').value = '';
             renderUsersList();
             await persistUsersWithToast(`Korisnik "${username}" je dodan.`);
         }
 
         async function updateUserField(id, field, value) {
             const u = state.users.find(x => String(x.id) === String(id));
-            if (!u || !value.trim() || (currentUser.role !== 'admin' && field === 'forestryId')) return;
+            if (!u || !value.trim()) return;
+            if (currentUser.role !== 'admin' && field === 'forestryId') return;
             u[field] = value.trim();
             await persistUsersWithToast('Korisnički podaci su ažurirani.');
         }
@@ -1786,7 +2363,8 @@
                 document.getElementById('header-username').textContent = newName;
                 document.getElementById('dashboard-welcome').textContent = newName;
             }
-            populateLoginDropdown(); closeModal('modal-admin');
+            populateLoginDropdown();
+            closeModal('modal-admin');
             await persistSettingsWithToast('Podaci administratora su spremljeni.');
         }
 
@@ -1807,12 +2385,17 @@
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = async function(e) { state.memorandumImage = e.target.result; renderMemoPreview(); await persistSettingsWithToast('Slika memoranduma je spremljena.'); };
+            reader.onload = async function(e) {
+                state.memorandumImage = e.target.result;
+                renderMemoPreview();
+                await persistSettingsWithToast('Slika memoranduma je spremljena.');
+            };
             reader.readAsDataURL(file);
         }
 
         async function resetMemorandum() {
-            state.memorandumImage = null; renderMemoPreview();
+            state.memorandumImage = null;
+            renderMemoPreview();
             await persistSettingsWithToast('Vraćen je zadani SVG memorandum.');
         }
 
@@ -1822,18 +2405,25 @@
         function setSyncStatus(text, tone = 'neutral') {
             const el = document.getElementById('sync-status');
             if (!el) return;
-            const styles = { ok: 'bg-green-100 text-green-800', warn: 'bg-amber-100 text-amber-800', err: 'bg-red-100 text-red-800', neutral: 'bg-slate-100 text-slate-700' };
+            const styles = {
+                ok: 'bg-green-100 text-green-800',
+                warn: 'bg-amber-100 text-amber-800',
+                err: 'bg-red-100 text-red-800',
+                neutral: 'bg-slate-100 text-slate-700'
+            };
             el.className = `px-2.5 py-1 rounded-full text-xs font-semibold ${styles[tone] || styles.neutral}`;
             el.textContent = text;
         }
 
         async function syncNow() {
-            if (!navigator.onLine) { setSyncStatus('Offline', 'warn'); return; }
+            if (!navigator.onLine) {
+                setSyncStatus('Offline', 'warn');
+                return;
+            }
             setSyncStatus('Sinkronizacija...', 'neutral');
             try {
                 await flushOutbox();
                 state = await loadStateFromSupabase();
-                await loadSifrarniciFromDb();
                 saveLocalState();
                 populateLoginDropdown();
                 if (currentUser) {
@@ -1842,13 +2432,18 @@
                 }
                 const pending = loadOutbox().length;
                 setSyncStatus(pending ? `Čeka (${pending})` : 'Sinkronizirano', pending ? 'warn' : 'ok');
-            } catch (e) { console.error('Greška pri sinkronizaciji:', e); setSyncStatus('Greška veze', 'err'); }
+            } catch (e) {
+                console.error('Greška pri sinkronizaciji:', e);
+                setSyncStatus('Greška veze', 'err');
+            }
         }
 
         window.addEventListener('online', () => syncNow());
         window.addEventListener('offline', () => setSyncStatus('Offline', 'warn'));
         window.addEventListener('DOMContentLoaded', async () => {
-            if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
             populateLoginDropdown();
             lucide.createIcons();
             await syncNow();
