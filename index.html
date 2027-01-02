@@ -751,18 +751,59 @@
             return currentUser && (currentUser.role === 'admin' || currentUser.role === 'manager');
         }
 
+        function normalizeForestryKey(val) {
+            return String(val || '')
+                .trim()
+                .toLowerCase()
+                .replace(/^šumarija\s+/i, '')
+                .replace(/\s+/g, '_');
+        }
+
+        function resolveForestryMeta(keyOrId) {
+            const raw = String(keyOrId || '').trim();
+            const norm = normalizeForestryKey(raw);
+            const found = (state.forestries || []).find(f =>
+                String(f.id) === raw ||
+                normalizeForestryKey(f.id) === norm ||
+                normalizeForestryKey(f.name) === norm ||
+                String(f.code || '').trim().toLowerCase() === raw.toLowerCase()
+            );
+            if (found) {
+                return { id: found.id, name: found.name, code: found.code || found.name };
+            }
+            return { id: raw, name: raw || 'Nepoznata šumarija', code: raw || 'ŠUM' };
+        }
+
+        function findForestryBucketKey(forestryId) {
+            const target = resolveForestryMeta(forestryId);
+            const fs = state.forestrySettings || {};
+            return Object.keys(fs).find(k => resolveForestryMeta(k).id === target.id) || target.id;
+        }
+
         function migrateForestrySettings(targetState) {
             if (!targetState.forestrySettings || typeof targetState.forestrySettings !== 'object') {
                 targetState.forestrySettings = {};
             }
-            const defaultFid = (targetState.forestries?.[0]?.id) || 'sum_djurdjenovac';
-            if (!targetState.forestrySettings[defaultFid]) {
-                targetState.forestrySettings[defaultFid] = {
+            const firstForestry = targetState.forestries?.[0];
+            if (firstForestry && !targetState.forestrySettings[firstForestry.id]) {
+                targetState.forestrySettings[firstForestry.id] = {
                     woodTypes: Array.isArray(targetState.woodTypes) ? [...targetState.woodTypes] : [...DEFAULT_STATE.woodTypes],
                     depots: Array.isArray(targetState.depots) ? [...targetState.depots] : [...DEFAULT_STATE.depots],
                     carriers: Array.isArray(targetState.carriers) ? [...targetState.carriers] : [...DEFAULT_STATE.carriers]
                 };
             }
+            (targetState.forestries || []).forEach(f => {
+                const existingKey = Object.keys(targetState.forestrySettings).find(k =>
+                    String(k) === String(f.id) ||
+                    normalizeForestryKey(k) === normalizeForestryKey(f.id) ||
+                    normalizeForestryKey(k) === normalizeForestryKey(f.name)
+                );
+                if (!existingKey) {
+                    targetState.forestrySettings[f.id] = { woodTypes: [], depots: [], carriers: [] };
+                } else if (existingKey !== f.id && !targetState.forestrySettings[f.id]) {
+                    targetState.forestrySettings[f.id] = targetState.forestrySettings[existingKey];
+                }
+            });
             return targetState;
         }
 
@@ -773,15 +814,46 @@
         function ensureForestryLists(forestryId) {
             const fid = getActiveForestryId(forestryId);
             migrateForestrySettings(state);
-            if (!state.forestrySettings[fid]) {
-                const seedFid = state.forestries?.[0]?.id || 'sum_djurdjenovac';
-                const seed = state.forestrySettings[seedFid] || {};
-                state.forestrySettings[fid] = {
-                    woodTypes: Array.isArray(seed.woodTypes) ? [...seed.woodTypes] : [...(state.woodTypes || [])],
-                    depots: Array.isArray(seed.depots) ? [...seed.depots] : [...(state.depots || [])],
-                    carriers: Array.isArray(seed.carriers) ? [...seed.carriers] : [...(state.carriers || [])]
-                };
+            const bucketKey = findForestryBucketKey(fid);
+            if (!state.forestrySettings[bucketKey]) {
+                state.forestrySettings[bucketKey] = { woodTypes: [], depots: [], carriers: [] };
             }
+            const bucket = state.forestrySettings[bucketKey];
+            bucket.woodTypes = Array.isArray(bucket.woodTypes) ? bucket.woodTypes : [];
+            bucket.depots = Array.isArray(bucket.depots) ? bucket.depots : [];
+            bucket.carriers = Array.isArray(bucket.carriers) ? bucket.carriers : [];
+            return bucket;
+        }
+
+        function getCombinedListsForAdmin(key) {
+            migrateForestrySettings(state);
+            const result = [];
+            const seen = new Set();
+            const fs = state.forestrySettings || {};
+
+            Object.keys(fs).forEach(bucketKey => {
+                const meta = resolveForestryMeta(bucketKey);
+                const list = fs[bucketKey]?.[key] || [];
+                if (!Array.isArray(list)) return;
+
+                list.forEach(item => {
+                    const val = String(item || '').trim();
+                    if (!val) return;
+                    const dedupKey = `${normalizeForestryKey(meta.id)}::${val.toLowerCase()}`;
+                    if (!seen.has(dedupKey)) {
+                        seen.add(dedupKey);
+                        result.push({
+                            value: val,
+                            label: `${val} (${meta.code || meta.name})`,
+                            forestryId: meta.id,
+                            forestryName: meta.name
+                        });
+                    }
+                });
+            });
+
+            return result;
+        }
             return state.forestrySettings[fid];
         }
 
