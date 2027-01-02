@@ -1481,36 +1481,122 @@
         // ==========================================
         // NOVI KUPAC
         // ==========================================
-        function populateCustomerListsForForestry(prefix, forestryId, selected = {}) {
-            const lists = ensureForestryLists(forestryId);
-            populateSelect(`${prefix}-vrsta`, lists.woodTypes || [], selected.vrsta || '');
-            populateSelect(`${prefix}-stovariste`, lists.depots || [], selected.stovariste || '');
-            populateSelect(`${prefix}-prijevoznik`, lists.carriers || [], selected.prijevoznik || '');
+        function getCombinedListsForAdmin(key) {
+            migrateForestrySettings(state);
+            const result = [];
+            const seen = new Set();
+
+            (state.forestries || []).forEach(f => {
+                const list = state.forestrySettings?.[f.id]?.[key] || [];
+                list.forEach(item => {
+                    const val = String(item || '').trim();
+                    if (!val) return;
+                    const dedupKey = `${f.id}::${val.toLowerCase()}`;
+                    if (!seen.has(dedupKey)) {
+                        seen.add(dedupKey);
+                        result.push({
+                            value: val,
+                            label: `${val} (${f.code || f.name})`,
+                            forestryId: f.id,
+                            forestryName: f.name
+                        });
+                    }
+                });
+            });
+
+            return result;
         }
 
-        function onNewCustomerForestryChange() {
-            const fid = document.getElementById('new-forestry')?.value || getActiveForestryId();
-            populateCustomerListsForForestry('new', fid);
-        }
-
-        function openNewCustomerView() {
+function openListSettingModal(key, title) {
             if (!isAdminOrManager()) return;
-            document.getElementById('new-customer-form').reset();
-            document.getElementById('new-rbr').value = getNextRbr();
-            document.getElementById('new-datum').value = getTodayISO();
-            document.getElementById('new-status').value = 'Upisan';
+            activeListKey = key;
+            const fid = getActiveForestryId();
+            ensureForestryLists(fid);
+            document.getElementById('list-setting-title').textContent = currentUser.role === 'admin'
+                ? `${title} — Sve šumarije (dodaje se u: ${getForestryName(fid)})`
+                : `${title} — ${getForestryName(fid)}`;
+            document.getElementById('list-new-item').value = '';
+            renderListSettingItems();
+            document.getElementById('modal-list-setting').classList.remove('hidden');
+            lucide.createIcons();
+        }
 
-            const isAdmin = currentUser.role === 'admin';
-            document.getElementById('new-forestry-wrap').classList.toggle('hidden', !isAdmin);
-            if (isAdmin) {
-                populateSelect('new-forestry', state.forestries.map(f => ({ value: f.id, label: f.name })), currentUser.forestryId);
-                document.getElementById('new-customer-subtitle').textContent = 'Popunite podatke i odaberite šumariju za novog kupca.';
-            } else {
-                document.getElementById('new-customer-subtitle').textContent = `Novi kupac će automatski biti dodijeljen šumariji: ${getForestryName(currentUser.forestryId)}.`;
+        function renderListSettingItems() {
+            const ul = document.getElementById('list-setting-items');
+            ul.innerHTML = '';
+
+            if (currentUser?.role === 'admin') {
+                migrateForestrySettings(state);
+                (state.forestries || []).forEach(f => {
+                    const items = state.forestrySettings?.[f.id]?.[activeListKey] || [];
+                    const header = document.createElement('li');
+                    header.className = 'text-xs font-extrabold uppercase tracking-wider text-[#1b5e20] pt-2 first:pt-0';
+                    header.textContent = f.name;
+                    ul.appendChild(header);
+
+                    if (!items.length) {
+                        const emptyLi = document.createElement('li');
+                        emptyLi.className = 'text-xs text-slate-400 px-2';
+                        emptyLi.textContent = 'Nema unesenih stavki.';
+                        ul.appendChild(emptyLi);
+                    }
+
+                    items.forEach((item, idx) => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2';
+                        li.innerHTML = `
+                            <input type="text" value="${escapeHtml(item)}" onchange="editListItemForForestry('${f.id}', ${idx}, this.value)" class="flex-1 bg-transparent text-sm font-medium outline-none focus:text-[#1b5e20]">
+                            <button type="button" onclick="deleteListItemForForestry('${f.id}', ${idx})" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        `;
+                        ul.appendChild(li);
+                    });
+                });
+                lucide.createIcons();
+                return;
             }
-            populateCustomerListsForForestry('new', currentUser.forestryId);
 
-            showView('new-customer');
+            const items = ensureForestryLists(getActiveForestryId())[activeListKey] || [];
+            items.forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2';
+                li.innerHTML = `<input type="text" value="${escapeHtml(item)}" onchange="editListItem(${idx}, this.value)" class="flex-1 bg-transparent text-sm font-medium outline-none focus:text-[#1b5e20]"><button type="button" onclick="deleteListItem(${idx})" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+                ul.appendChild(li);
+            });
+            lucide.createIcons();
+        }
+
+        async function addListItem(event) {
+            event.preventDefault();
+            const val = document.getElementById('list-new-item').value.trim();
+            if (!val) return;
+            const list = ensureForestryLists(getActiveForestryId())[activeListKey];
+            list.push(val);
+            document.getElementById('list-new-item').value = '';
+            renderListSettingItems();
+            await persistSettingsWithToast('Stavka je dodana za ovu šumariju.');
+        }
+
+        async function editListItemForForestry(forestryId, idx, newVal) {
+            const trimmed = newVal.trim();
+            if (!trimmed) return;
+            const list = ensureForestryLists(forestryId)[activeListKey];
+            list[idx] = trimmed;
+            await persistSettingsWithToast('Stavka je ažurirana.');
+        }
+
+        async function deleteListItemForForestry(forestryId, idx) {
+            const list = ensureForestryLists(forestryId)[activeListKey];
+            list.splice(idx, 1);
+            renderListSettingItems();
+            await persistSettingsWithToast('Stavka je obrisana.');
+        }
+
+        async function editListItem(idx, newVal) {
+            return editListItemForForestry(getActiveForestryId(), idx, newVal);
+        }
+
+        async function deleteListItem(idx) {
+            return deleteListItemForForestry(getActiveForestryId(), idx);
         }
 
         async function saveNewCustomer(event) {
